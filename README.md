@@ -1,7 +1,8 @@
-*.pyc
-__pycache__/
-.env
-db.sqlite3
-/staticfiles/
-/media/
-.venv/
+<<<<<<< HEAD
+
+
+===
+
+# LightingShop-MINT-
+
+Цветочный интернет-магазин на Django: каталог, регистрация, корзина, онлайн-оплата (Yookassa/Stripe), отправка чеков. Админ-панель: складской учёт, офлайн-продажи, дашборды, CRM-рассылки. Стек: Django, PostgreSQL, Celery, Chart.js.
