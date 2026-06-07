@@ -1,0 +1,40 @@
+{% extends 'shop/base.html' %}
+{% block title %}Каталог цветов{% endblock %}
+{% block content %}
+    <h1>Каталог цветов</h1>
+
+    <!-- Фильтр по категориям -->
+    <div class="mb-4">
+        <a href="{% url 'shop:product_list' %}" class="btn btn-sm btn-outline-secondary me-2">Все</a>
+        {% for cat in categories %}
+            <a href="{% url 'shop:product_list' %}?category={{ cat.slug }}"
+               class="btn btn-sm btn-outline-primary me-2 {% if selected_category == cat.slug %}active{% endif %}">
+                {{ cat.name }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Сетка товаров -->
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for product in page_obj %}
+            <div class="col">
+                <div class="card h-100">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text">{{ product.description|truncatechars:100 }}</p>
+                        <p class="card-text fw-bold">{{ product.price }} ₽</p>
+                        <a href="{{ product.get_absolute_url }}" class="btn btn-primary">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p>Товары не найдены.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Пагинация -->
+    {% include 'shop/pagination.html' with page=page_obj %}
+{% endblock %}

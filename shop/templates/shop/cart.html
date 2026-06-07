@@ -1,0 +1,37 @@
+{% extends 'shop/base.html' %}
+{% block title %}Корзина{% endblock %}
+{% block content %}
+<h1>Корзина</h1>
+{% if cart %}
+<table class="table">
+  <thead>
+    <tr><th>Товар</th><th>Кол-во</th><th>Цена</th><th>Сумма</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for item in cart %}
+    <tr>
+      <td>{{ item.product.name }}</td>
+      <td>
+        <form method="post" action="{% url 'shop:cart_update' item.product.id %}" class="d-flex align-items-center">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="form-control" style="width:80px;" onchange="this.form.submit()">
+          <noscript><button type="submit" class="btn btn-sm btn-outline-secondary ms-1">Обновить</button></noscript>
+        </form>
+      </td>
+      <td>{{ item.price }} ₽</td>
+      <td>{{ item.total_price }} ₽</td>
+      <td><a href="{% url 'shop:cart_remove' item.product.id %}" class="btn btn-danger btn-sm">Удалить</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3"><strong>Итого</strong></td><td><strong>{{ cart.get_total_price }} ₽</strong></td><td></td></tr>
+  </tfoot>
+</table>
+<div class="text-end">
+  <a href="{% url 'shop:checkout' %}" class="btn btn-success">Оформить заказ</a>
+</div>
+{% else %}
+<p>Корзина пуста. <a href="{% url 'shop:product_list' %}">В каталог</a></p>
+{% endif %}
+{% endblock %}

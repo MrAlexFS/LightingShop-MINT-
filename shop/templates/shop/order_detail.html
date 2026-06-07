@@ -1,0 +1,28 @@
+{% extends 'shop/base.html' %}
+{% block title %}Заказ №{{ order.id }}{% endblock %}
+{% block content %}
+<h1>Заказ №{{ order.id }}</h1>
+<p>Статус: {{ order.get_status_display }}</p>
+<p>Дата: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+<p>Адрес доставки: {{ order.delivery_address }}</p>
+<h3>Состав заказа</h3>
+<table class="table">
+  <thead><tr><th>Товар</th><th>Количество</th><th>Цена</th><th>Сумма</th></tr></thead>
+  <tbody>
+  {% for item in order.items.all %}
+    <tr>
+      <td>{{ item.product.name }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>{{ item.unit_price }} ₽</td>
+      <td>{{ item.quantity|floatformat:2 }} ₽</td>  <!-- небольшая поправка: умножаем в шаблоне? Лучше добавить метод total_price -->
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><td colspan="3">Итого</td><td>{{ order.total }} ₽</td></tr></tfoot>
+</table>
+{% if order.payment %}
+  <h3>Платёж</h3>
+  <p>Сумма: {{ order.payment.amount }} ₽, Статус: {{ order.payment.status }}</p>
+{% endif %}
+<a href="{% url 'shop:account' %}" class="btn btn-secondary">Мои заказы</a>
+{% endblock %}

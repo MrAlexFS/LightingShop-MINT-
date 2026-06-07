@@ -1,0 +1,29 @@
+{% extends 'shop/base.html' %}
+{% block title %}Оформление заказа{% endblock %}
+{% block content %}
+<h1>Оформление заказа</h1>
+<div class="row">
+  <div class="col-md-8">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Подтвердить заказ</button>
+    </form>
+  </div>
+  <div class="col-md-4">
+    <h3>Ваш заказ</h3>
+    <ul class="list-group">
+      {% for item in cart %}
+        <li class="list-group-item d-flex justify-content-between">
+          {{ item.product.name }} ({{ item.quantity }})
+          <span>{{ item.total_price }} ₽</span>
+        </li>
+      {% endfor %}
+      <li class="list-group-item d-flex justify-content-between fw-bold">
+        Итого
+        <span>{{ cart.get_total_price }} ₽</span>
+      </li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

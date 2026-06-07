@@ -1,0 +1,44 @@
+{% extends 'shop/base.html' %}
+{% block title %}{{ product.name }} – FlowerShop{% endblock %}
+{% block meta_description %}{{ product.description|truncatechars:160 }}{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.name }}",
+  "image": "{% if product.image %}{{ request.build_absolute_uri }}{{ product.image.url }}{% endif %}",
+  "description": "{{ product.description|truncatechars:300 }}",
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "RUB",
+    "price": "{{ product.price }}",
+    "availability": "{% if product.available and product.stock > 0 %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
+  }
+}
+</script>
+{% endblock %}
+{% block content %}
+    <div class="row">
+        <div class="col-md-6">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="img-fluid" alt="{{ product.name }}">
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <h1>{{ product.name }}</h1>
+            <p class="text-muted">Категория: {{ product.category.name }}</p>
+            <p>{{ product.description }}</p>
+            <p class="fs-4 fw-bold">{{ product.price }} ₽</p>
+            {% if product.available and product.stock > 0 %}
+                <form action="{% url 'shop:cart_add' product.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn btn-success">В корзину</button>
+                </form>
+            {% else %}
+                <button class="btn btn-secondary" disabled>Нет в наличии</button>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
