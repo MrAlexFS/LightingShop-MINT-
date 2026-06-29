@@ -7,7 +7,7 @@ from django.shortcuts import redirect, render
 from django.urls import path, reverse
 from django.utils.html import format_html
 
-from .forms import StockOperationForm
+from .forms import ReportPeriodForm, StockOperationForm, StockReportFilterForm
 
 from .services import (
     cancel_paid_order_and_restore_stock,
@@ -15,6 +15,13 @@ from .services import (
     offline_sale_is_processed,
     process_manual_stock_operation,
     process_offline_sale,
+)
+
+from .reports import (
+    get_default_report_period,
+    get_sales_report_data,
+    get_stock_movements_report,
+    get_stock_report_data,
 )
 
 from .models import (
@@ -205,6 +212,8 @@ class ProductImageInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
+    change_list_template = 'admin/shop/product/change_list.html'
+
     inlines = [
         ProductImageInline,
     ]
@@ -309,6 +318,26 @@ class ProductAdmin(admin.ModelAdmin):
                 self.admin_site.admin_view(self.stock_operation_view),
                 name='shop_product_stock_operation_for_product',
             ),
+            path(
+                'reports/',
+                self.admin_site.admin_view(self.reports_dashboard_view),
+                name='shop_reports_dashboard',
+            ),
+            path(
+                'reports/stock/',
+                self.admin_site.admin_view(self.stock_report_view),
+                name='shop_stock_report',
+            ),
+            path(
+                'reports/sales/',
+                self.admin_site.admin_view(self.sales_report_view),
+                name='shop_sales_report',
+            ),
+            path(
+                'reports/movements/',
+                self.admin_site.admin_view(self.stock_movements_report_view),
+                name='shop_stock_movements_report',
+            ),
         ]
         return custom_urls + urls
 
@@ -383,6 +412,135 @@ class ProductAdmin(admin.ModelAdmin):
             'has_view_permission': self.has_view_permission(request),
         }
         return render(request, 'admin/shop/product/stock_operation.html', context)
+
+    def _get_period_from_form(self, request):
+        default_start, default_end = get_default_report_period()
+        form = ReportPeriodForm(request.GET or None)
+
+        if form.is_valid():
+            start_date = form.cleaned_data.get('start_date') or default_start
+            end_date = form.cleaned_data.get('end_date') or default_end
+        else:
+            start_date = default_start
+            end_date = default_end
+
+        return form, start_date, end_date
+
+    def reports_dashboard_view(self, request):
+        start_date, end_date = get_default_report_period()
+
+        stock_data = get_stock_report_data()
+
+        sales_data = get_sales_report_data(
+            start_date=start_date,
+            end_date=end_date,
+        )
+
+        movements_data = get_stock_movements_report(
+            start_date=start_date,
+            end_date=end_date,
+        )
+
+        context = {
+            **self.admin_site.each_context(request),
+            'title': 'Отчеты магазина',
+            'opts': self.model._meta,
+            'start_date': start_date,
+            'end_date': end_date,
+            'stock_data': stock_data,
+            'sales_data': sales_data,
+            'movements_data': movements_data,
+        }
+
+        return render(
+            request,
+            'admin/shop/reports/dashboard.html',
+            context,
+        )
+
+    def stock_report_view(self, request):
+        form = StockReportFilterForm(request.GET or None)
+
+        if form.is_valid():
+            category = form.cleaned_data.get('category')
+            collection = form.cleaned_data.get('collection')
+            stock_state = form.cleaned_data.get('stock_state') or 'all'
+        else:
+            category = None
+            collection = None
+            stock_state = 'all'
+
+        report_data = get_stock_report_data(
+            category=category,
+            collection=collection,
+            stock_state=stock_state,
+        )
+
+        context = {
+            **self.admin_site.each_context(request),
+            'title': 'Отчет по остаткам',
+            'opts': self.model._meta,
+            'form': form,
+            'report_data': report_data,
+        }
+
+        return render(
+            request,
+            'admin/shop/reports/stock_report.html',
+            context,
+        )
+
+    def sales_report_view(self, request):
+        form, start_date, end_date = self._get_period_from_form(request)
+
+        report_data = get_sales_report_data(
+            start_date=start_date,
+            end_date=end_date,
+        )
+
+        context = {
+            **self.admin_site.each_context(request),
+            'title': 'Отчет по продажам',
+            'opts': self.model._meta,
+            'form': form,
+            'start_date': start_date,
+            'end_date': end_date,
+            'report_data': report_data,
+        }
+
+        return render(
+            request,
+            'admin/shop/reports/sales_report.html',
+            context,
+        )
+
+    def stock_movements_report_view(self, request):
+        form, start_date, end_date = self._get_period_from_form(request)
+        movement_type = request.GET.get('movement_type', '')
+
+        report_data = get_stock_movements_report(
+            start_date=start_date,
+            end_date=end_date,
+            movement_type=movement_type,
+        )
+
+        context = {
+            **self.admin_site.each_context(request),
+            'title': 'Отчет по движениям склада',
+            'opts': self.model._meta,
+            'form': form,
+            'start_date': start_date,
+            'end_date': end_date,
+            'movement_type': movement_type,
+            'movement_types': StockMovement.MOVEMENT_TYPES,
+            'report_data': report_data,
+        }
+
+        return render(
+            request,
+            'admin/shop/reports/movements_report.html',
+            context,
+        )
 
 
 @admin.register(ProductImage)
@@ -549,6 +707,7 @@ class OrderAdmin(admin.ModelAdmin):
                 f'Отменено заказов и обработан возврат склада: {success_count}.',
                 level=messages.SUCCESS,
             )
+
 
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):

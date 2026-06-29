@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from .models import Order, Product, StockMovement, Supplier, normalize_phone
+from .models import Category, Collection, Order, Product, StockMovement, Supplier, normalize_phone
 class OrderCreateForm(forms.ModelForm):
     class Meta:
         model = Order
@@ -255,3 +255,68 @@ class StockOperationForm(forms.Form):
             )
 
         return cleaned_data
+
+
+class ReportPeriodForm(forms.Form):
+    start_date = forms.DateField(
+        label='Дата начала',
+        required=False,
+        widget=forms.DateInput(attrs={
+            'type': 'date',
+        })
+    )
+
+    end_date = forms.DateField(
+        label='Дата окончания',
+        required=False,
+        widget=forms.DateInput(attrs={
+            'type': 'date',
+        })
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        start_date = cleaned_data.get('start_date')
+        end_date = cleaned_data.get('end_date')
+
+        if start_date and end_date and end_date < start_date:
+            raise forms.ValidationError('Дата окончания не может быть раньше даты начала.')
+
+        return cleaned_data
+
+
+class StockReportFilterForm(forms.Form):
+    STOCK_STATE_ALL = 'all'
+    STOCK_STATE_AVAILABLE = 'available'
+    STOCK_STATE_LOW = 'low'
+    STOCK_STATE_OUT = 'out'
+    STOCK_STATE_PREORDER = 'preorder'
+    STOCK_STATE_HIDDEN = 'hidden'
+
+    STOCK_STATE_CHOICES = [
+        (STOCK_STATE_ALL, 'Все товары'),
+        (STOCK_STATE_AVAILABLE, 'Только доступные'),
+        (STOCK_STATE_LOW, 'Низкий остаток'),
+        (STOCK_STATE_OUT, 'Нет в наличии'),
+        (STOCK_STATE_PREORDER, 'Под заказ'),
+        (STOCK_STATE_HIDDEN, 'Скрытые'),
+    ]
+
+    category = forms.ModelChoiceField(
+        label='Категория',
+        queryset=Category.objects.order_by('name'),
+        required=False,
+    )
+
+    collection = forms.ModelChoiceField(
+        label='Коллекция',
+        queryset=Collection.objects.order_by('name'),
+        required=False,
+    )
+
+    stock_state = forms.ChoiceField(
+        label='Состояние склада',
+        choices=STOCK_STATE_CHOICES,
+        required=False,
+        initial=STOCK_STATE_ALL,
+    )
