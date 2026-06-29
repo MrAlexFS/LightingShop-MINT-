@@ -1,7 +1,32 @@
-*.pyc
+# Python
 __pycache__/
-.env
-db.sqlite3
-/staticfiles/
-/media/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environment
 .venv/
+venv/
+env/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+media/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backups
+*.zip
