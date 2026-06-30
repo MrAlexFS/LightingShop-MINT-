@@ -9,6 +9,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from .models import (
     OfflineSale,
@@ -432,6 +433,7 @@ def mark_order_as_paid(order, *, user=None, transaction_id='', comment=''):
         raise ValidationError('Заказ уже находится на более позднем этапе.')
 
     old_status = order.status
+    paid_at = timezone.now()
 
     try:
         payment = order.payment
@@ -440,11 +442,18 @@ def mark_order_as_paid(order, *, user=None, transaction_id='', comment=''):
 
     if payment:
         payment.status = Payment.STATUS_PAID
+        payment.paid_at = paid_at
+
+        update_fields = [
+            'status',
+            'paid_at',
+        ]
 
         if transaction_id:
             payment.transaction_id = transaction_id
+            update_fields.append('transaction_id')
 
-        payment.save(update_fields=['status', 'transaction_id'])
+        payment.save(update_fields=update_fields)
 
     decrease_stock_for_order(order, user=user)
 

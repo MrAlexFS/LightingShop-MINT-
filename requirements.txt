@@ -4,3 +4,4 @@ Pillow==12.2.0
 psycopg[binary]==3.3.4
 sqlparse==0.5.5
 tzdata==2026.2
+yookassa>=3,<4

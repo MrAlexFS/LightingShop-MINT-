@@ -1,28 +1,268 @@
 {% extends 'shop/base.html' %}
-{% block title %}Заказ №{{ order.id }}{% endblock %}
+
+{% block title %}Заказ №{{ order.id }} – МЯТЯ{% endblock %}
+
 {% block content %}
-<h1>Заказ №{{ order.id }}</h1>
-<p>Статус: {{ order.get_status_display }}</p>
-<p>Дата: {{ order.created_at|date:"d.m.Y H:i" }}</p>
-<p>Адрес доставки: {{ order.delivery_address }}</p>
-<h3>Состав заказа</h3>
-<table class="table">
-  <thead><tr><th>Товар</th><th>Количество</th><th>Цена</th><th>Сумма</th></tr></thead>
-  <tbody>
-  {% for item in order.items.all %}
-    <tr>
-      <td>{{ item.product.name }}</td>
-      <td>{{ item.quantity }}</td>
-      <td>{{ item.unit_price }} ₽</td>
-      <td>{{ item.quantity|floatformat:2 }} ₽</td>  <!-- небольшая поправка: умножаем в шаблоне? Лучше добавить метод total_price -->
-    </tr>
-  {% endfor %}
-  </tbody>
-  <tfoot><tr><td colspan="3">Итого</td><td>{{ order.total }} ₽</td></tr></tfoot>
-</table>
-{% if order.payment %}
-  <h3>Платёж</h3>
-  <p>Сумма: {{ order.payment.amount }} ₽, Статус: {{ order.payment.status }}</p>
-{% endif %}
-<a href="{% url 'shop:account' %}" class="btn btn-secondary">Мои заказы</a>
+<div class="row">
+    <div class="col-lg-8">
+        <h1 class="mb-4">Заказ №{{ order.id }}</h1>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>Информация о заказе</strong>
+            </div>
+
+            <div class="card-body">
+                <p>
+                    <strong>Статус:</strong>
+                    {{ order.get_status_display }}
+                </p>
+
+                <p>
+                    <strong>Дата создания:</strong>
+                    {{ order.created_at|date:"d.m.Y H:i" }}
+                </p>
+
+                <p>
+                    <strong>Имя покупателя:</strong>
+                    {{ order.customer_name }}
+                </p>
+
+                <p>
+                    <strong>Телефон:</strong>
+                    {{ order.customer_phone }}
+                </p>
+
+                {% if order.customer_email %}
+                    <p>
+                        <strong>Email:</strong>
+                        {{ order.customer_email }}
+                    </p>
+                {% endif %}
+
+                <p>
+                    <strong>Способ получения:</strong>
+                    {{ order.get_delivery_method_display }}
+                </p>
+
+                {% if order.delivery_address %}
+                    <p>
+                        <strong>Адрес доставки:</strong>
+                        {{ order.delivery_address }}
+                    </p>
+                {% endif %}
+
+                {% if order.delivery_date %}
+                    <p>
+                        <strong>Дата доставки:</strong>
+                        {{ order.delivery_date|date:"d.m.Y" }}
+                    </p>
+                {% endif %}
+
+                {% if order.delivery_time_from or order.delivery_time_to %}
+                    <p>
+                        <strong>Время доставки:</strong>
+
+                        {% if order.delivery_time_from %}
+                            с {{ order.delivery_time_from|time:"H:i" }}
+                        {% endif %}
+
+                        {% if order.delivery_time_to %}
+                            до {{ order.delivery_time_to|time:"H:i" }}
+                        {% endif %}
+                    </p>
+                {% endif %}
+
+                {% if order.recipient_name %}
+                    <p>
+                        <strong>Получатель:</strong>
+                        {{ order.recipient_name }}
+                    </p>
+                {% endif %}
+
+                {% if order.recipient_phone %}
+                    <p>
+                        <strong>Телефон получателя:</strong>
+                        {{ order.recipient_phone }}
+                    </p>
+                {% endif %}
+
+                {% if order.card_text %}
+                    <p>
+                        <strong>Текст открытки:</strong><br>
+                        {{ order.card_text|linebreaksbr }}
+                    </p>
+                {% endif %}
+
+                {% if order.comment %}
+                    <p>
+                        <strong>Комментарий:</strong><br>
+                        {{ order.comment|linebreaksbr }}
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>Состав заказа</strong>
+            </div>
+
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th class="text-center">Количество</th>
+                            <th class="text-end">Цена</th>
+                            <th class="text-end">Сумма</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in order.items.all %}
+                            <tr>
+                                <td>
+                                    {{ item.product.name }}
+                                </td>
+                                <td class="text-center">
+                                    {{ item.quantity }}
+                                </td>
+                                <td class="text-end">
+                                    {{ item.unit_price }} ₽
+                                </td>
+                                <td class="text-end">
+                                    {{ item.unit_price|floatformat:2 }} × {{ item.quantity }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    В заказе пока нет товаров.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">
+                                Итого:
+                            </th>
+                            <th class="text-end">
+                                {{ order.total }} ₽
+                            </th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <a href="{% url 'shop:account' %}" class="btn btn-outline-secondary">
+            Вернуться в личный кабинет
+        </a>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>Оплата</strong>
+            </div>
+
+            <div class="card-body">
+                {% if order.payment %}
+                    <p>
+                        <strong>Статус платежа:</strong>
+                        {{ order.payment.get_status_display }}
+                    </p>
+
+                    <p>
+                        <strong>Способ оплаты:</strong>
+                        {{ order.payment.get_method_display }}
+                    </p>
+
+                    {% if order.payment.yookassa_status %}
+                        <p>
+                            <strong>Статус ЮKassa:</strong>
+                            {{ order.payment.yookassa_status }}
+                        </p>
+                    {% endif %}
+
+                    {% if order.payment.paid_at %}
+                        <p>
+                            <strong>Дата оплаты:</strong>
+                            {{ order.payment.paid_at|date:"d.m.Y H:i" }}
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">
+                        Платёж для заказа ещё не создан.
+                    </p>
+                {% endif %}
+
+                {% if order.status == order.STATUS_PENDING_PAYMENT %}
+                    {% if yookassa_enabled %}
+                        <form action="{% url 'shop:start_yookassa_payment' order.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success w-100">
+                                Оплатить онлайн
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning mb-0">
+                            Онлайн-оплата пока не включена. Заказ создан и ожидает оплаты.
+                        </div>
+                    {% endif %}
+                {% elif order.status == order.STATUS_PAID %}
+                    <div class="alert alert-success mb-0">
+                        Заказ оплачен.
+                    </div>
+                {% elif order.status == order.STATUS_CANCELLED %}
+                    <div class="alert alert-danger mb-0">
+                        Заказ отменён.
+                    </div>
+                {% elif order.status == order.STATUS_ASSEMBLING %}
+                    <div class="alert alert-info mb-0">
+                        Заказ собирается.
+                    </div>
+                {% elif order.status == order.STATUS_DELIVERED %}
+                    <div class="alert alert-success mb-0">
+                        Заказ доставлен.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <strong>Что дальше?</strong>
+            </div>
+
+            <div class="card-body">
+                {% if order.status == order.STATUS_PENDING_PAYMENT %}
+                    <p class="mb-0">
+                        После оплаты система получит подтверждение от ЮKassa,
+                        заказ станет оплаченным, а склад спишется автоматически.
+                    </p>
+                {% elif order.status == order.STATUS_PAID %}
+                    <p class="mb-0">
+                        Оплата получена. Заказ можно передавать в сборку.
+                    </p>
+                {% elif order.status == order.STATUS_ASSEMBLING %}
+                    <p class="mb-0">
+                        Заказ находится в сборке.
+                    </p>
+                {% elif order.status == order.STATUS_DELIVERED %}
+                    <p class="mb-0">
+                        Заказ доставлен клиенту.
+                    </p>
+                {% elif order.status == order.STATUS_CANCELLED %}
+                    <p class="mb-0">
+                        Заказ отменён.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

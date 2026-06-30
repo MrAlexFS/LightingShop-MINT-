@@ -921,21 +921,29 @@ class PaymentAdmin(admin.ModelAdmin):
         'method',
         'status',
         'amount',
+        'yookassa_status',
+        'yookassa_payment_id',
         'transaction_id',
         'created_at',
+        'paid_at',
         'receipt_sent',
     ]
 
     list_filter = [
         'method',
         'status',
+        'yookassa_status',
         'receipt_sent',
         'created_at',
+        'paid_at',
     ]
 
     search_fields = [
         'order__id',
+        'order__customer_name',
+        'order__customer_phone',
         'transaction_id',
+        'yookassa_payment_id',
     ]
 
     autocomplete_fields = [
@@ -944,7 +952,35 @@ class PaymentAdmin(admin.ModelAdmin):
 
     readonly_fields = [
         'created_at',
+        'paid_at',
+        'webhook_received_at',
+        'confirmation_url',
+        'raw_payload',
     ]
+
+    fieldsets = (
+        ('Основная информация', {
+            'fields': (
+                'order',
+                'amount',
+                'method',
+                'status',
+                'transaction_id',
+                'created_at',
+                'paid_at',
+                'receipt_sent',
+            )
+        }),
+        ('ЮKassa', {
+            'fields': (
+                'yookassa_payment_id',
+                'yookassa_status',
+                'confirmation_url',
+                'webhook_received_at',
+                'raw_payload',
+            )
+        }),
+    )
 
 
 class OfflineSaleItemInlineFormSet(BaseInlineFormSet):

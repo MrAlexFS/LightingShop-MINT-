@@ -110,3 +110,31 @@ LOGIN_URL = 'shop:phone_login'
 
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# ---------- ЮKassa ----------
+YOOKASSA_ENABLED = config(
+    'YOOKASSA_ENABLED',
+    default=False,
+    cast=bool,
+)
+
+YOOKASSA_SHOP_ID = config(
+    'YOOKASSA_SHOP_ID',
+    default='',
+)
+
+YOOKASSA_SECRET_KEY = config(
+    'YOOKASSA_SECRET_KEY',
+    default='',
+)
+
+YOOKASSA_WEBHOOK_TOKEN = config(
+    'YOOKASSA_WEBHOOK_TOKEN',
+    default='change-me',
+)
+
+YOOKASSA_VERIFY_WEBHOOK_IP = config(
+    'YOOKASSA_VERIFY_WEBHOOK_IP',
+    default=False,
+    cast=bool,
+)

@@ -1,21 +1,31 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+import json
+
+from django.conf import settings
 from django.contrib import messages
-from django.core.paginator import Paginator
-from django.core.exceptions import ValidationError
-from .cart import Cart
 from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.http import HttpResponseForbidden, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .models import Product, Category, Order, User, VerificationCode
+from .cart import Cart
 from .forms import OrderCreateForm, PhoneLoginForm, PhoneVerifyForm
+from .models import Category, Order, Product, User, VerificationCode
+from .payment_services import (
+    create_yookassa_payment,
+    process_yookassa_webhook,
+    yookassa_is_configured,
+)
 from .services import (
     create_order_from_cart,
     validate_cart_items,
     validate_product_can_be_added_to_cart,
 )
-from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def product_list(request):
@@ -42,6 +52,7 @@ def product_list(request):
         'page_obj': page_obj,
         'selected_category': category_slug,
     }
+
     return render(request, 'shop/product_list.html', context)
 
 
@@ -56,13 +67,26 @@ def product_detail(request, slug):
 
     product = get_object_or_404(product_qs, slug=slug)
 
-    return render(request, 'shop/product_detail.html', {'product': product})
+    return render(
+        request,
+        'shop/product_detail.html',
+        {
+            'product': product,
+        }
+    )
 
 
 # ---------- Корзина ----------
 def cart_detail(request):
     cart = Cart(request)
-    return render(request, 'shop/cart.html', {'cart': cart})
+
+    return render(
+        request,
+        'shop/cart.html',
+        {
+            'cart': cart,
+        }
+    )
 
 
 def cart_add(request, product_id):
@@ -87,18 +111,28 @@ def cart_add(request, product_id):
     except ValidationError as error:
         for message in error.messages:
             messages.error(request, message)
+
         return redirect('shop:cart_detail')
 
-    cart.add(product=product, quantity=quantity, override_quantity=False)
+    cart.add(
+        product=product,
+        quantity=quantity,
+        override_quantity=False,
+    )
+
     messages.success(request, f'{product.name} добавлен в корзину.')
+
     return redirect('shop:cart_detail')
 
 
 def cart_remove(request, product_id):
     cart = Cart(request)
     product = get_object_or_404(Product, id=product_id)
+
     cart.remove(product)
+
     messages.info(request, f'{product.name} удалён из корзины.')
+
     return redirect('shop:cart_detail')
 
 
@@ -118,9 +152,14 @@ def cart_update(request, product_id):
         except ValidationError as error:
             for message in error.messages:
                 messages.error(request, message)
+
             return redirect('shop:cart_detail')
 
-        cart.add(product=product, quantity=quantity, override_quantity=True)
+        cart.add(
+            product=product,
+            quantity=quantity,
+            override_quantity=True,
+        )
     else:
         cart.remove(product)
 
@@ -137,9 +176,11 @@ def checkout(request):
         return redirect('shop:product_list')
 
     cart_errors = validate_cart_items(cart)
+
     if cart_errors:
         for message in cart_errors:
             messages.error(request, message)
+
         return redirect('shop:cart_detail')
 
     if request.method == 'POST':
@@ -162,7 +203,7 @@ def checkout(request):
 
             messages.success(
                 request,
-                'Заказ создан. Далее будет подключена оплата через ЮKassa.'
+                'Заказ создан. Теперь его можно оплатить.'
             )
 
             return redirect('shop:order_detail', order_id=order.id)
@@ -189,19 +230,116 @@ def checkout(request):
 # ---------- Заказы и личный кабинет ----------
 @login_required
 def order_detail(request, order_id):
-    order = get_object_or_404(Order.objects.prefetch_related('items__product'), id=order_id, user=request.user)
-    return render(request, 'shop/order_detail.html', {'order': order})
+    order = get_object_or_404(
+        Order.objects
+        .select_related('payment')
+        .prefetch_related('items__product'),
+        id=order_id,
+        user=request.user,
+    )
+
+    return render(
+        request,
+        'shop/order_detail.html',
+        {
+            'order': order,
+            'yookassa_enabled': yookassa_is_configured(),
+        }
+    )
+
+
+@login_required
+def start_yookassa_payment(request, order_id):
+    order = get_object_or_404(
+        Order.objects.select_related('payment'),
+        id=order_id,
+        user=request.user,
+    )
+
+    if request.method != 'POST':
+        return redirect('shop:order_detail', order_id=order.pk)
+
+    try:
+        payment = create_yookassa_payment(
+            order,
+            request=request,
+        )
+    except ValidationError as error:
+        for message in error.messages:
+            messages.error(request, message)
+
+        return redirect('shop:order_detail', order_id=order.pk)
+
+    return redirect(payment.confirmation_url)
+
+
+@login_required
+def yookassa_return(request, order_id):
+    order = get_object_or_404(
+        Order,
+        id=order_id,
+        user=request.user,
+    )
+
+    messages.info(
+        request,
+        'Если оплата прошла успешно, статус заказа обновится после подтверждения от ЮKassa.'
+    )
+
+    return redirect('shop:order_detail', order_id=order.pk)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def yookassa_webhook(request, token):
+    if token != settings.YOOKASSA_WEBHOOK_TOKEN:
+        return HttpResponseForbidden('Invalid webhook token')
+
+    try:
+        payload = json.loads(request.body.decode('utf-8'))
+    except json.JSONDecodeError:
+        return JsonResponse(
+            {
+                'detail': 'Invalid JSON',
+            },
+            status=400,
+        )
+
+    try:
+        process_yookassa_webhook(payload)
+    except ValidationError as error:
+        return JsonResponse(
+            {
+                'detail': error.messages,
+            },
+            status=400,
+        )
+
+    return JsonResponse(
+        {
+            'status': 'ok',
+        }
+    )
 
 
 @login_required
 def account(request):
     orders = Order.objects.filter(user=request.user).order_by('-created_at')
+
     paginator = Paginator(orders, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
-    return render(request, 'shop/account.html', {'page_obj': page_obj})
+
+    return render(
+        request,
+        'shop/account.html',
+        {
+            'page_obj': page_obj,
+        }
+    )
 
 
+# ---------- Авторизация по телефону ----------
 @require_http_methods(["GET", "POST"])
 def phone_login(request):
     next_url = request.GET.get('next') or request.POST.get('next') or ''
@@ -222,12 +360,17 @@ def phone_login(request):
             phone = form.cleaned_data['phone']
             first_name = form.cleaned_data['first_name']
 
-            last_code = VerificationCode.objects.filter(
-                channel=VerificationCode.CHANNEL_PHONE,
-                destination=phone,
-                purpose=VerificationCode.PURPOSE_LOGIN,
-                is_used=False,
-            ).order_by('-created_at').first()
+            last_code = (
+                VerificationCode.objects
+                .filter(
+                    channel=VerificationCode.CHANNEL_PHONE,
+                    destination=phone,
+                    purpose=VerificationCode.PURPOSE_LOGIN,
+                    is_used=False,
+                )
+                .order_by('-created_at')
+                .first()
+            )
 
             if last_code:
                 seconds_from_last_send = (
@@ -239,9 +382,11 @@ def phone_login(request):
                         request,
                         'Код уже был отправлен. Повторная отправка доступна через 60 секунд.'
                     )
+
                     request.session['pending_login_phone'] = phone
                     request.session['pending_login_first_name'] = first_name
                     request.session['pending_login_next'] = next_url
+
                     return redirect('shop:phone_verify')
 
             code = VerificationCode.create_code(
@@ -293,12 +438,17 @@ def phone_verify(request):
         if form.is_valid():
             code_value = form.cleaned_data['code']
 
-            code = VerificationCode.objects.filter(
-                channel=VerificationCode.CHANNEL_PHONE,
-                destination=phone,
-                purpose=VerificationCode.PURPOSE_LOGIN,
-                is_used=False,
-            ).order_by('-created_at').first()
+            code = (
+                VerificationCode.objects
+                .filter(
+                    channel=VerificationCode.CHANNEL_PHONE,
+                    destination=phone,
+                    purpose=VerificationCode.PURPOSE_LOGIN,
+                    is_used=False,
+                )
+                .order_by('-created_at')
+                .first()
+            )
 
             if not code:
                 messages.error(request, 'Код не найден. Запросите новый код.')
@@ -313,6 +463,7 @@ def phone_verify(request):
                 code.save(update_fields=['attempts'])
 
                 messages.error(request, 'Неверный код подтверждения.')
+
                 return redirect('shop:phone_verify')
 
             code.mark_used()
@@ -367,4 +518,5 @@ def phone_verify(request):
 
 def logout_view(request):
     logout(request)
+
     return redirect('shop:product_list')

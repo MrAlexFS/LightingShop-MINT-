@@ -1005,6 +1005,45 @@ class Payment(models.Model):
         verbose_name='ID транзакции'
     )
 
+    yookassa_payment_id = models.CharField(
+        max_length=100,
+        unique=True,
+        db_index=True,
+        blank=True,
+        null=True,
+        verbose_name='ID платежа ЮKassa'
+    )
+
+    yookassa_status = models.CharField(
+        max_length=50,
+        blank=True,
+        verbose_name='Статус ЮKassa'
+    )
+
+    confirmation_url = models.URLField(
+        max_length=1000,
+        blank=True,
+        verbose_name='Ссылка на оплату ЮKassa'
+    )
+
+    raw_payload = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name='Сырой ответ / webhook ЮKassa'
+    )
+
+    webhook_received_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='Дата webhook от ЮKassa'
+    )
+
+    paid_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='Дата оплаты'
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name='Дата создания'
