@@ -1,0 +1,62 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Главная</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; <a href="{% url 'admin:shop_product_changelist' %}">Товары</a>
+    &rsaquo; Отчеты магазина
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>Отчеты магазина</h1>
+
+    <div class="module">
+        <h2>Быстрые отчеты</h2>
+        <p>
+            <a class="button" href="{% url 'admin:shop_stock_report' %}">Остатки товаров</a>
+            <a class="button" href="{% url 'admin:shop_sales_report' %}">Продажи</a>
+            <a class="button" href="{% url 'admin:shop_stock_movements_report' %}">Движения склада</a>
+            <a class="button" href="{% url 'admin:shop_product_stock_operation' %}">Складская операция</a>
+        </p>
+    </div>
+
+    <div class="module">
+        <h2>Краткая сводка по складу</h2>
+        <table>
+            <tbody>
+                <tr><th>Всего товаров</th><td>{{ stock_data.total_products }}</td></tr>
+                <tr><th>Всего единиц на складе</th><td>{{ stock_data.total_units }}</td></tr>
+                <tr><th>Товаров с низким остатком</th><td>{{ stock_data.low_stock_count }}</td></tr>
+                <tr><th>Товаров без остатка</th><td>{{ stock_data.out_of_stock_count }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="module">
+        <h2>Продажи за период {{ start_date }} — {{ end_date }}</h2>
+        <table>
+            <tbody>
+                <tr><th>Онлайн-заказов</th><td>{{ sales_data.online_orders_count }}</td></tr>
+                <tr><th>Онлайн-выручка</th><td>{{ sales_data.online_total }} ₽</td></tr>
+                <tr><th>Офлайн-продаж</th><td>{{ sales_data.offline_sales_count }}</td></tr>
+                <tr><th>Офлайн-выручка</th><td>{{ sales_data.offline_total }} ₽</td></tr>
+                <tr><th>Общая выручка</th><td><strong>{{ sales_data.total_revenue }} ₽</strong></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="module">
+        <h2>Движения склада за период {{ start_date }} — {{ end_date }}</h2>
+        <table>
+            <tbody>
+                <tr><th>Всего движений</th><td>{{ movements_data.total_count }}</td></tr>
+                <tr><th>Всего единиц в движениях</th><td>{{ movements_data.total_quantity }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

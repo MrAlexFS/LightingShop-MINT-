@@ -10,7 +10,15 @@ from decimal import Decimal, InvalidOperation
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from .models import OfflineSale, Order, OrderItem, Payment, Product, StockMovement
+from .models import (
+    OfflineSale,
+    Order,
+    OrderItem,
+    OrderStatusHistory,
+    Payment,
+    Product,
+    StockMovement,
+)
 
 
 # ---------- Общие помощники корзины ----------
@@ -36,6 +44,60 @@ def _normalize_price(price):
         return Decimal(str(price))
     except (InvalidOperation, TypeError, ValueError):
         raise ValidationError('Некорректная цена товара в корзине.')
+
+
+def _get_order_status_values():
+    return {value for value, _label in Order.STATUS_CHOICES}
+
+
+def _create_order_status_history(*, order, old_status, new_status, user=None, comment=''):
+    """Создаёт запись в истории статусов заказа."""
+    return OrderStatusHistory.objects.create(
+        order=order,
+        old_status=old_status or '',
+        new_status=new_status,
+        changed_by=user,
+        comment=comment,
+    )
+
+
+def _validate_order_status_transition(old_status, new_status):
+    """Проверяет обычные переходы статусов без складских побочных действий."""
+    if new_status not in _get_order_status_values():
+        raise ValidationError('Выбран неизвестный статус заказа.')
+
+    if old_status == new_status:
+        return
+
+    allowed_transitions = {
+        Order.STATUS_NEW: {
+            Order.STATUS_PENDING_PAYMENT,
+            Order.STATUS_CANCELLED,
+        },
+        Order.STATUS_PENDING_PAYMENT: {
+            Order.STATUS_PAID,
+            Order.STATUS_CANCELLED,
+        },
+        Order.STATUS_PAID: {
+            Order.STATUS_ASSEMBLING,
+            Order.STATUS_DELIVERED,
+            Order.STATUS_CANCELLED,
+        },
+        Order.STATUS_ASSEMBLING: {
+            Order.STATUS_DELIVERED,
+            Order.STATUS_CANCELLED,
+        },
+        Order.STATUS_DELIVERED: set(),
+        Order.STATUS_CANCELLED: set(),
+    }
+
+    if new_status not in allowed_transitions.get(old_status, set()):
+        old_label = dict(Order.STATUS_CHOICES).get(old_status, old_status)
+        new_label = dict(Order.STATUS_CHOICES).get(new_status, new_status)
+
+        raise ValidationError(
+            f'Нельзя изменить статус заказа с "{old_label}" на "{new_label}".'
+        )
 
 
 def get_product_cart_errors(product, quantity):
@@ -129,6 +191,14 @@ def create_order_from_cart(*, user, form, cart):
     order.status = order.STATUS_PENDING_PAYMENT
     order.save()
 
+    _create_order_status_history(
+        order=order,
+        old_status='',
+        new_status=order.status,
+        user=user,
+        comment='Заказ создан через оформление на сайте.',
+    )
+
     product_queryset = Product.objects.select_for_update()
 
     for product_id, item in _get_cart_storage(cart).items():
@@ -179,8 +249,17 @@ def _should_skip_auto_decrease_for_preorder(product, quantity):
 
 
 @transaction.atomic
-def increase_stock(*, product, quantity, movement_type=StockMovement.MOVEMENT_MANUAL_IN,
-                   supplier=None, order=None, offline_sale=None, user=None, note=''):
+def increase_stock(
+    *,
+    product,
+    quantity,
+    movement_type=StockMovement.MOVEMENT_MANUAL_IN,
+    supplier=None,
+    order=None,
+    offline_sale=None,
+    user=None,
+    note='',
+):
     """Увеличивает остаток товара и создаёт складское движение."""
     quantity = _validate_stock_quantity(quantity)
     product = _locked_product(product)
@@ -204,8 +283,17 @@ def increase_stock(*, product, quantity, movement_type=StockMovement.MOVEMENT_MA
 
 
 @transaction.atomic
-def decrease_stock(*, product, quantity, movement_type=StockMovement.MOVEMENT_MANUAL_OUT,
-                   order=None, offline_sale=None, user=None, note='', allow_preorder_skip=False):
+def decrease_stock(
+    *,
+    product,
+    quantity,
+    movement_type=StockMovement.MOVEMENT_MANUAL_OUT,
+    order=None,
+    offline_sale=None,
+    user=None,
+    note='',
+    allow_preorder_skip=False,
+):
     """Уменьшает остаток товара и создаёт складское движение.
 
     Если allow_preorder_skip=True, товар под заказ с недостаточным остатком
@@ -249,7 +337,12 @@ def decrease_stock_for_order(order, *, user=None):
     складские движения типа "Расход по онлайн-заказу", повторно остатки
     не уменьшаются.
     """
-    order = Order.objects.select_for_update().prefetch_related('items__product').get(pk=order.pk)
+    order = (
+        Order.objects
+        .select_for_update()
+        .prefetch_related('items__product')
+        .get(pk=order.pk)
+    )
 
     existing_movements = StockMovement.objects.filter(
         order=order,
@@ -321,7 +414,7 @@ def restore_stock_for_order(order, *, user=None):
 
 
 @transaction.atomic
-def mark_order_as_paid(order, *, user=None, transaction_id=''):
+def mark_order_as_paid(order, *, user=None, transaction_id='', comment=''):
     """Помечает заказ оплаченным и безопасно списывает склад.
 
     Сейчас это подготовка под будущий webhook ЮKassa. Позже webhook будет
@@ -335,6 +428,11 @@ def mark_order_as_paid(order, *, user=None, transaction_id=''):
     if order.status == Order.STATUS_CANCELLED:
         raise ValidationError('Нельзя оплатить отменённый заказ.')
 
+    if order.status in {Order.STATUS_ASSEMBLING, Order.STATUS_DELIVERED}:
+        raise ValidationError('Заказ уже находится на более позднем этапе.')
+
+    old_status = order.status
+
     try:
         payment = order.payment
     except Payment.DoesNotExist:
@@ -342,8 +440,10 @@ def mark_order_as_paid(order, *, user=None, transaction_id=''):
 
     if payment:
         payment.status = Payment.STATUS_PAID
+
         if transaction_id:
             payment.transaction_id = transaction_id
+
         payment.save(update_fields=['status', 'transaction_id'])
 
     decrease_stock_for_order(order, user=user)
@@ -351,16 +451,29 @@ def mark_order_as_paid(order, *, user=None, transaction_id=''):
     order.status = Order.STATUS_PAID
     order.save(update_fields=['status'])
 
+    _create_order_status_history(
+        order=order,
+        old_status=old_status,
+        new_status=order.status,
+        user=user,
+        comment=comment or 'Заказ помечен оплаченным, склад списан.',
+    )
+
     return order
 
 
 @transaction.atomic
-def cancel_paid_order_and_restore_stock(order, *, user=None):
-    """Отменяет оплаченный заказ и возвращает ранее списанные остатки."""
+def cancel_paid_order_and_restore_stock(order, *, user=None, comment=''):
+    """Отменяет заказ и возвращает ранее списанные остатки, если они были."""
     order = Order.objects.select_for_update().get(pk=order.pk)
 
     if order.status == Order.STATUS_CANCELLED:
         return order
+
+    if order.status == Order.STATUS_DELIVERED:
+        raise ValidationError('Нельзя отменить доставленный заказ через это действие.')
+
+    old_status = order.status
 
     if order.status in {Order.STATUS_PAID, Order.STATUS_ASSEMBLING}:
         restore_stock_for_order(order, user=user)
@@ -376,6 +489,62 @@ def cancel_paid_order_and_restore_stock(order, *, user=None):
 
     order.status = Order.STATUS_CANCELLED
     order.save(update_fields=['status'])
+
+    _create_order_status_history(
+        order=order,
+        old_status=old_status,
+        new_status=order.status,
+        user=user,
+        comment=comment or 'Заказ отменён, склад возвращён при необходимости.',
+    )
+
+    return order
+
+
+@transaction.atomic
+def change_order_status(order, new_status, *, user=None, comment=''):
+    """Безопасно меняет статус заказа и пишет историю изменения.
+
+    Статусы с побочными действиями обрабатываются через отдельные сервисы:
+    - paid: обновляет оплату и списывает склад;
+    - cancelled: возвращает склад, если он был списан.
+    """
+    order = Order.objects.select_for_update().get(pk=order.pk)
+
+    if new_status not in _get_order_status_values():
+        raise ValidationError('Выбран неизвестный статус заказа.')
+
+    if order.status == new_status:
+        return order
+
+    if new_status == Order.STATUS_PAID:
+        return mark_order_as_paid(
+            order,
+            user=user,
+            comment=comment,
+        )
+
+    if new_status == Order.STATUS_CANCELLED:
+        return cancel_paid_order_and_restore_stock(
+            order,
+            user=user,
+            comment=comment,
+        )
+
+    old_status = order.status
+
+    _validate_order_status_transition(old_status, new_status)
+
+    order.status = new_status
+    order.save(update_fields=['status'])
+
+    _create_order_status_history(
+        order=order,
+        old_status=old_status,
+        new_status=new_status,
+        user=user,
+        comment=comment or 'Статус заказа изменён.',
+    )
 
     return order
 
@@ -409,10 +578,12 @@ def set_stock_by_inventory(*, product, actual_stock, user=None, note=''):
         return None
 
     difference = actual_stock - old_stock
+
     product.stock = actual_stock
     product.save(update_fields=['stock'])
 
     direction = 'увеличение' if difference > 0 else 'уменьшение'
+
     movement_note = (
         f'Инвентаризация: было {old_stock}, стало {actual_stock}; '
         f'{direction} на {abs(difference)}.'
@@ -431,8 +602,15 @@ def set_stock_by_inventory(*, product, actual_stock, user=None, note=''):
 
 
 @transaction.atomic
-def process_manual_stock_operation(*, product, operation_type, quantity,
-                                   supplier=None, user=None, note=''):
+def process_manual_stock_operation(
+    *,
+    product,
+    operation_type,
+    quantity,
+    supplier=None,
+    user=None,
+    note='',
+):
     """Выполняет ручную складскую операцию из админки.
 
     Поддерживаемые операции:

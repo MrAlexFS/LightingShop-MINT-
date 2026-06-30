@@ -250,7 +250,7 @@ class VerificationCode(models.Model):
         self.is_used = True
         self.save(update_fields=['is_used'])
 
-# ---------- Категория ----------
+
 # ---------- Категория ----------
 class Category(models.Model):
     name = models.CharField(
@@ -590,6 +590,7 @@ class ProductImage(models.Model):
     def __str__(self):
         return f'Изображение для {self.product.name}'
 
+
 # ---------- Движение товара ----------
 class StockMovement(models.Model):
     MOVEMENT_IN = 'in'
@@ -859,6 +860,62 @@ class Order(models.Model):
 
     def __str__(self):
         return f'Заказ #{self.pk} — {self.customer_name}'
+
+
+# ---------- История статусов онлайн-заказа ----------
+class OrderStatusHistory(models.Model):
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name='status_history',
+        verbose_name='Заказ'
+    )
+
+    old_status = models.CharField(
+        max_length=30,
+        choices=Order.STATUS_CHOICES,
+        blank=True,
+        verbose_name='Старый статус'
+    )
+
+    new_status = models.CharField(
+        max_length=30,
+        choices=Order.STATUS_CHOICES,
+        verbose_name='Новый статус'
+    )
+
+    changed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='changed_order_statuses',
+        verbose_name='Кто изменил'
+    )
+
+    comment = models.TextField(
+        blank=True,
+        verbose_name='Комментарий'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name='Дата изменения'
+    )
+
+    class Meta:
+        verbose_name = 'История статуса заказа'
+        verbose_name_plural = 'История статусов заказов'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['order', 'created_at'], name='order_status_order_date_idx'),
+            models.Index(fields=['old_status', 'new_status'], name='order_status_old_new_idx'),
+        ]
+
+    def __str__(self):
+        old_status = self.get_old_status_display() if self.old_status else 'создан'
+        return f'Заказ #{self.order_id}: {old_status} → {self.get_new_status_display()}'
 
 
 # ---------- Позиция заказа ----------

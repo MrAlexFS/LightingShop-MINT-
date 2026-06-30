@@ -1,0 +1,96 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Главная</a>
+    &rsaquo; <a href="{% url 'admin:shop_product_changelist' %}">Товары</a>
+    &rsaquo; <a href="{% url 'admin:shop_reports_dashboard' %}">Отчеты магазина</a>
+    &rsaquo; Движения склада
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>Отчет по движениям склада</h1>
+
+    <form method="get" class="module" style="padding: 12px;">
+        {{ form.as_p }}
+        <p>
+            <label for="id_movement_type">Тип движения:</label>
+            <select name="movement_type" id="id_movement_type">
+                <option value="">Все типы</option>
+                {% for value, label in movement_types %}
+                    <option value="{{ value }}" {% if movement_type == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <button type="submit" class="button">Показать</button>
+        <a class="button" href="{% url 'admin:shop_stock_movements_report' %}">Сбросить</a>
+    </form>
+
+    <div class="module">
+        <h2>Сводка за период {{ start_date }} — {{ end_date }}</h2>
+        <table>
+            <tbody>
+                <tr><th>Всего движений</th><td>{{ report_data.total_count }}</td></tr>
+                <tr><th>Всего единиц</th><td>{{ report_data.total_quantity }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="module">
+        <h2>Итоги по типам движений</h2>
+        <table>
+            <thead><tr><th>Тип</th><th>Кол-во записей</th><th>Кол-во единиц</th></tr></thead>
+            <tbody>
+                {% for row in report_data.totals_by_type %}
+                    <tr>
+                        <td>{{ row.label }}</td>
+                        <td>{{ row.count }}</td>
+                        <td>{{ row.quantity }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">Движений за период нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="module">
+        <h2>Последние движения</h2>
+        <table id="result_list">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Товар</th>
+                    <th>Тип</th>
+                    <th>Количество</th>
+                    <th>Заказ</th>
+                    <th>Офлайн-продажа</th>
+                    <th>Поставщик</th>
+                    <th>Кто создал</th>
+                    <th>Комментарий</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for movement in report_data.movements %}
+                    <tr>
+                        <td>{{ movement.date }}</td>
+                        <td><a href="{% url 'admin:shop_product_change' movement.product.pk %}">{{ movement.product.name }}</a></td>
+                        <td>{{ movement.get_movement_type_display }}</td>
+                        <td>{{ movement.quantity }}</td>
+                        <td>{% if movement.order %}<a href="{% url 'admin:shop_order_change' movement.order.pk %}">№{{ movement.order.pk }}</a>{% else %}—{% endif %}</td>
+                        <td>{% if movement.offline_sale %}<a href="{% url 'admin:shop_offlinesale_change' movement.offline_sale.pk %}">№{{ movement.offline_sale.pk }}</a>{% else %}—{% endif %}</td>
+                        <td>{{ movement.supplier|default:"—" }}</td>
+                        <td>{{ movement.created_by|default:"—" }}</td>
+                        <td>{{ movement.note|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="9">Движений за период нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

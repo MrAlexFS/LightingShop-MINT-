@@ -1,20 +1,32 @@
-from django.contrib import admin, messages
 from django import forms
+from django.contrib import admin, messages
+from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.core.exceptions import ValidationError
 from django.forms.models import BaseInlineFormSet
-from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.shortcuts import redirect, render
 from django.urls import path, reverse
 from django.utils.html import format_html
 
 from .forms import ReportPeriodForm, StockOperationForm, StockReportFilterForm
 
-from .services import (
-    cancel_paid_order_and_restore_stock,
-    mark_order_as_paid,
-    offline_sale_is_processed,
-    process_manual_stock_operation,
-    process_offline_sale,
+from .models import (
+    Campaign,
+    Category,
+    Collection,
+    EmailLog,
+    EmailTemplate,
+    OfflineSale,
+    OfflineSaleItem,
+    Order,
+    OrderItem,
+    OrderStatusHistory,
+    Payment,
+    Product,
+    ProductImage,
+    StockMovement,
+    Supplier,
+    User,
+    VerificationCode,
 )
 
 from .reports import (
@@ -24,12 +36,13 @@ from .reports import (
     get_stock_report_data,
 )
 
-from .models import (
-    User, VerificationCode,
-    Category, Collection, Product, ProductImage, StockMovement,
-    Order, OrderItem, Payment,
-    OfflineSale, OfflineSaleItem, Supplier,
-    EmailTemplate, Campaign, EmailLog
+from .services import (
+    cancel_paid_order_and_restore_stock,
+    change_order_status,
+    mark_order_as_paid,
+    offline_sale_is_processed,
+    process_manual_stock_operation,
+    process_offline_sale,
 )
 
 
@@ -66,7 +79,10 @@ class UserAdmin(DjangoUserAdmin):
 
     fieldsets = (
         ('Данные для входа', {
-            'fields': ('phone', 'password')
+            'fields': (
+                'phone',
+                'password',
+            )
         }),
         ('Личная информация', {
             'fields': (
@@ -307,6 +323,7 @@ class ProductAdmin(admin.ModelAdmin):
 
     def get_urls(self):
         urls = super().get_urls()
+
         custom_urls = [
             path(
                 'stock-operation/',
@@ -339,11 +356,19 @@ class ProductAdmin(admin.ModelAdmin):
                 name='shop_stock_movements_report',
             ),
         ]
+
         return custom_urls + urls
 
     def stock_operation_link(self, obj):
-        url = reverse('admin:shop_product_stock_operation_for_product', args=[obj.pk])
-        return format_html('<a class="button" href="{}">Складская операция</a>', url)
+        url = reverse(
+            'admin:shop_product_stock_operation_for_product',
+            args=[obj.pk],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">Складская операция</a>',
+            url,
+        )
 
     stock_operation_link.short_description = 'Склад'
 
@@ -378,7 +403,11 @@ class ProductAdmin(admin.ModelAdmin):
                     )
                 except ValidationError as error:
                     for message in error.messages:
-                        self.message_user(request, message, level=messages.ERROR)
+                        self.message_user(
+                            request,
+                            message,
+                            level=messages.ERROR,
+                        )
                 else:
                     selected_product.refresh_from_db()
 
@@ -411,7 +440,12 @@ class ProductAdmin(admin.ModelAdmin):
             'opts': self.model._meta,
             'has_view_permission': self.has_view_permission(request),
         }
-        return render(request, 'admin/shop/product/stock_operation.html', context)
+
+        return render(
+            request,
+            'admin/shop/product/stock_operation.html',
+            context,
+        )
 
     def _get_period_from_form(self, request):
         default_start, default_end = get_default_report_period()
@@ -443,7 +477,7 @@ class ProductAdmin(admin.ModelAdmin):
 
         context = {
             **self.admin_site.each_context(request),
-            'title': 'Отчеты магазина',
+            'title': 'Отчёты магазина',
             'opts': self.model._meta,
             'start_date': start_date,
             'end_date': end_date,
@@ -478,7 +512,7 @@ class ProductAdmin(admin.ModelAdmin):
 
         context = {
             **self.admin_site.each_context(request),
-            'title': 'Отчет по остаткам',
+            'title': 'Отчёт по остаткам',
             'opts': self.model._meta,
             'form': form,
             'report_data': report_data,
@@ -500,7 +534,7 @@ class ProductAdmin(admin.ModelAdmin):
 
         context = {
             **self.admin_site.each_context(request),
-            'title': 'Отчет по продажам',
+            'title': 'Отчёт по продажам',
             'opts': self.model._meta,
             'form': form,
             'start_date': start_date,
@@ -526,7 +560,7 @@ class ProductAdmin(admin.ModelAdmin):
 
         context = {
             **self.admin_site.each_context(request),
-            'title': 'Отчет по движениям склада',
+            'title': 'Отчёт по движениям склада',
             'opts': self.model._meta,
             'form': form,
             'start_date': start_date,
@@ -624,10 +658,30 @@ class OrderItemInline(admin.TabularInline):
     get_total_price.short_description = 'Сумма'
 
 
+class OrderStatusHistoryInline(admin.TabularInline):
+    model = OrderStatusHistory
+    extra = 0
+
+    fields = [
+        'created_at',
+        'old_status',
+        'new_status',
+        'changed_by',
+        'comment',
+    ]
+
+    readonly_fields = fields
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     inlines = [
         OrderItemInline,
+        OrderStatusHistoryInline,
     ]
 
     list_display = [
@@ -656,11 +710,14 @@ class OrderAdmin(admin.ModelAdmin):
 
     readonly_fields = [
         'created_at',
+        'status',
         'total',
     ]
 
     actions = [
         'mark_selected_orders_as_paid',
+        'mark_selected_orders_as_assembling',
+        'mark_selected_orders_as_delivered',
         'cancel_selected_orders_and_restore_stock',
     ]
 
@@ -670,7 +727,11 @@ class OrderAdmin(admin.ModelAdmin):
 
         for order in queryset:
             try:
-                mark_order_as_paid(order, user=request.user)
+                mark_order_as_paid(
+                    order,
+                    user=request.user,
+                    comment='Заказ помечен оплаченным через действие админки.',
+                )
                 success_count += 1
             except ValidationError as error:
                 self.message_user(
@@ -686,13 +747,71 @@ class OrderAdmin(admin.ModelAdmin):
                 level=messages.SUCCESS,
             )
 
+    @admin.action(description='Передать выбранные заказы в сборку')
+    def mark_selected_orders_as_assembling(self, request, queryset):
+        success_count = 0
+
+        for order in queryset:
+            try:
+                change_order_status(
+                    order,
+                    Order.STATUS_ASSEMBLING,
+                    user=request.user,
+                    comment='Заказ передан в сборку через действие админки.',
+                )
+                success_count += 1
+            except ValidationError as error:
+                self.message_user(
+                    request,
+                    f'Заказ #{order.pk}: {"; ".join(error.messages)}',
+                    level=messages.ERROR,
+                )
+
+        if success_count:
+            self.message_user(
+                request,
+                f'Передано в сборку заказов: {success_count}.',
+                level=messages.SUCCESS,
+            )
+
+    @admin.action(description='Пометить выбранные заказы доставленными')
+    def mark_selected_orders_as_delivered(self, request, queryset):
+        success_count = 0
+
+        for order in queryset:
+            try:
+                change_order_status(
+                    order,
+                    Order.STATUS_DELIVERED,
+                    user=request.user,
+                    comment='Заказ помечен доставленным через действие админки.',
+                )
+                success_count += 1
+            except ValidationError as error:
+                self.message_user(
+                    request,
+                    f'Заказ #{order.pk}: {"; ".join(error.messages)}',
+                    level=messages.ERROR,
+                )
+
+        if success_count:
+            self.message_user(
+                request,
+                f'Помечено доставленными заказов: {success_count}.',
+                level=messages.SUCCESS,
+            )
+
     @admin.action(description='Отменить выбранные заказы и вернуть склад')
     def cancel_selected_orders_and_restore_stock(self, request, queryset):
         success_count = 0
 
         for order in queryset:
             try:
-                cancel_paid_order_and_restore_stock(order, user=request.user)
+                cancel_paid_order_and_restore_stock(
+                    order,
+                    user=request.user,
+                    comment='Заказ отменён через действие админки.',
+                )
                 success_count += 1
             except ValidationError as error:
                 self.message_user(
@@ -743,6 +862,55 @@ class OrderItemAdmin(admin.ModelAdmin):
         return obj.unit_price * obj.quantity
 
     get_total_price.short_description = 'Сумма'
+
+
+@admin.register(OrderStatusHistory)
+class OrderStatusHistoryAdmin(admin.ModelAdmin):
+    list_display = [
+        'id',
+        'order',
+        'old_status',
+        'new_status',
+        'changed_by',
+        'created_at',
+    ]
+
+    list_filter = [
+        'old_status',
+        'new_status',
+        'created_at',
+    ]
+
+    search_fields = [
+        'order__id',
+        'order__customer_name',
+        'order__customer_phone',
+        'changed_by__phone',
+        'comment',
+    ]
+
+    autocomplete_fields = [
+        'order',
+        'changed_by',
+    ]
+
+    readonly_fields = [
+        'order',
+        'old_status',
+        'new_status',
+        'changed_by',
+        'comment',
+        'created_at',
+    ]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Payment)
@@ -953,7 +1121,11 @@ class OfflineSaleAdmin(admin.ModelAdmin):
             )
         except ValidationError as error:
             for message in error.messages:
-                self.message_user(request, message, level=messages.ERROR)
+                self.message_user(
+                    request,
+                    message,
+                    level=messages.ERROR,
+                )
             raise
 
         form.instance.refresh_from_db()

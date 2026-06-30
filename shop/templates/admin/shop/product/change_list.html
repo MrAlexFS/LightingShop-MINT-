@@ -1,0 +1,21 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+    <li>
+        <a href="{% url 'admin:shop_reports_dashboard' %}" class="viewsitelink">Отчеты магазина</a>
+    </li>
+    <li>
+        <a href="{% url 'admin:shop_stock_report' %}" class="viewsitelink">Остатки</a>
+    </li>
+    <li>
+        <a href="{% url 'admin:shop_sales_report' %}" class="viewsitelink">Продажи</a>
+    </li>
+    <li>
+        <a href="{% url 'admin:shop_stock_movements_report' %}" class="viewsitelink">Движения склада</a>
+    </li>
+    <li>
+        <a href="{% url 'admin:shop_product_stock_operation' %}" class="addlink">Складская операция</a>
+    </li>
+    {{ block.super }}
+{% endblock %}
