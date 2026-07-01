@@ -167,7 +167,7 @@ def create_yookassa_payment(order, *, request=None):
             'type': 'redirect',
             'return_url': return_url,
         },
-        'description': f'Заказ №{order.pk} в магазине МЯТЯ',
+        'description': f'Заказ №{order.pk} в магазине МЯТА',
         'metadata': {
             'order_id': str(order.pk),
             'local_payment_id': str(payment.pk),

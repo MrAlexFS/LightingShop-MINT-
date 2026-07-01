@@ -4,7 +4,7 @@
 {% block breadcrumbs %}
 <div class="breadcrumbs">
     <a href="{% url 'admin:index' %}">Главная</a>
-    &rsaquo; <a href="{% url 'admin:app_list' app_label='shop' %}">Магазин цветов МЯТЯ</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label='shop' %}">Магазин цветов МЯТА</a>
     &rsaquo; <a href="{% url 'admin:shop_product_changelist' %}">Товары</a>
     &rsaquo; Складская операция
 </div>
@@ -12,23 +12,37 @@
 
 {% block content %}
 <div id="content-main">
+    <h1>Складская операция</h1>
+
+    {% if product %}
+        <div class="module" style="padding: 20px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+            {% if product.image %}
+                <div class="image-preview-container">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-width: 120px; max-height: 120px; border-radius: 8px; border: 2px solid var(--mint-border);">
+                </div>
+            {% endif %}
+            <div>
+                <p style="margin: 0 0 4px;"><strong style="font-size: 1.1rem;">{{ product.name }}</strong></p>
+                <p style="margin: 0 0 4px; color: var(--mint-text-light);">{{ product.category }}{% if product.collection %} / {{ product.collection }}{% endif %}</p>
+                <p style="margin: 0;">Текущий остаток:
+                    <strong style="font-size: 1.2rem; {% if product.stock == 0 %}color: #c62828;{% elif product.is_low_stock %}color: #e65100;{% else %}color: #2e7d32;{% endif %}">
+                        {{ product.stock }}
+                    </strong>
+                </p>
+            </div>
+        </div>
+    {% endif %}
+
     <form method="post" novalidate>
         {% csrf_token %}
 
-        {% if product %}
-            <p class="help">
-                Операция для товара: <strong>{{ product.name }}</strong>.
-                Текущий остаток: <strong>{{ product.stock }}</strong>.
-            </p>
-        {% endif %}
-
         {% if form.non_field_errors %}
-            <div class="errornote">
+            <div class="errornote" style="border-radius: var(--mint-radius-sm);">
                 {{ form.non_field_errors }}
             </div>
         {% endif %}
 
-        <fieldset class="module aligned">
+        <div class="module aligned" style="padding: 24px;">
             {% for field in form %}
                 <div class="form-row{% if field.errors %} errors{% endif %}">
                     {{ field.errors }}
@@ -36,16 +50,16 @@
                         {{ field.label_tag }}
                         {{ field }}
                         {% if field.help_text %}
-                            <div class="help">{{ field.help_text }}</div>
+                            <div class="help" style="color: var(--mint-text-light); margin-top: 4px;">{{ field.help_text }}</div>
                         {% endif %}
                     </div>
                 </div>
             {% endfor %}
-        </fieldset>
+        </div>
 
         <div class="submit-row">
-            <input type="submit" value="Выполнить складскую операцию" class="default">
-            <a href="{% url 'admin:shop_product_changelist' %}" class="button cancel-link">Отмена</a>
+            <input type="submit" value="Выполнить операцию" class="default">
+            <a href="{% url 'admin:shop_product_changelist' %}" class="button cancel-link" style="background: #6c757d;">Отмена</a>
         </div>
     </form>
 </div>

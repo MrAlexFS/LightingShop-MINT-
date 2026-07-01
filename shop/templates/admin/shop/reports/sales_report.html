@@ -5,69 +5,110 @@
 <div class="breadcrumbs">
     <a href="{% url 'admin:index' %}">Главная</a>
     &rsaquo; <a href="{% url 'admin:shop_product_changelist' %}">Товары</a>
-    &rsaquo; <a href="{% url 'admin:shop_reports_dashboard' %}">Отчеты магазина</a>
+    &rsaquo; <a href="{% url 'admin:shop_reports_dashboard' %}">Отчёты</a>
     &rsaquo; Продажи
 </div>
 {% endblock %}
 
 {% block content %}
 <div id="content-main">
-    <h1>Отчет по продажам</h1>
+    <h1>Отчёт по продажам</h1>
 
-    <form method="get" class="module" style="padding: 12px;">
-        {{ form.as_p }}
-        <button type="submit" class="button">Показать</button>
-        <a class="button" href="{% url 'admin:shop_sales_report' %}">Сбросить</a>
+    <form method="get" class="module" style="padding: 16px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+            {% for field in form %}
+                <div style="flex: 1; min-width: 180px;">
+                    <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.88rem;">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <div style="display: flex; gap: 8px;">
+                <button type="submit" class="button">Показать</button>
+                <a class="button" href="{% url 'admin:shop_sales_report' %}" style="background: #6c757d;">Сбросить</a>
+            </div>
+        </div>
     </form>
 
-    <div class="module">
-        <h2>Сводка за период {{ start_date }} — {{ end_date }}</h2>
-        <table>
-            <tbody>
-                <tr><th>Онлайн-заказов</th><td>{{ report_data.online_orders_count }}</td></tr>
-                <tr><th>Онлайн-выручка</th><td>{{ report_data.online_total }} ₽</td></tr>
-                <tr><th>Офлайн-продаж</th><td>{{ report_data.offline_sales_count }}</td></tr>
-                <tr><th>Офлайн-выручка</th><td>{{ report_data.offline_total }} ₽</td></tr>
-                <tr><th>Всего продаж</th><td>{{ report_data.total_sales_count }}</td></tr>
-                <tr><th>Общая выручка</th><td><strong>{{ report_data.total_revenue }} ₽</strong></td></tr>
-            </tbody>
-        </table>
+    <h2 style="color: var(--mint-dark); font-size: 1.1rem; margin-bottom: 16px;">Сводка за {{ start_date }} — {{ end_date }}</h2>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ report_data.online_orders_count }}</div>
+            <div class="stat-label">Онлайн-заказов</div>
+        </div>
+        <div class="stat-card success">
+            <div class="stat-value">{{ report_data.online_total }} ₽</div>
+            <div class="stat-label">Онлайн-выручка</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ report_data.offline_sales_count }}</div>
+            <div class="stat-label">Офлайн-продаж</div>
+        </div>
+        <div class="stat-card success">
+            <div class="stat-value">{{ report_data.offline_total }} ₽</div>
+            <div class="stat-label">Офлайн-выручка</div>
+        </div>
+        <div class="stat-card" style="grid-column: span 2;">
+            <div class="stat-value" style="font-size: 2.2rem;">{{ report_data.total_revenue }} ₽</div>
+            <div class="stat-label">Общая выручка (всего продаж: {{ report_data.total_sales_count }})</div>
+        </div>
     </div>
 
-    <div class="module">
-        <h2>Топ товаров онлайн</h2>
-        <table>
-            <thead><tr><th>Товар</th><th>Количество</th><th>Выручка</th></tr></thead>
-            <tbody>
-                {% for row in report_data.online_top_products %}
-                    <tr>
-                        <td>{{ row.product__name }}</td>
-                        <td>{{ row.quantity }}</td>
-                        <td>{{ row.revenue }} ₽</td>
-                    </tr>
-                {% empty %}
-                    <tr><td colspan="3">Онлайн-продаж за период нет.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="module">
+            <h2>🏆 Топ товаров онлайн</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Товар</th>
+                            <th>Кол-во</th>
+                            <th>Выручка</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report_data.online_top_products %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td style="font-weight: 500;">{{ row.product__name }}</td>
+                                <td>{{ row.quantity }}</td>
+                                <td>{{ row.revenue }} ₽</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" style="text-align: center; padding: 20px; color: var(--mint-text-light);">Онлайн-продаж за период нет.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-    <div class="module">
-        <h2>Топ товаров офлайн</h2>
-        <table>
-            <thead><tr><th>Товар</th><th>Количество</th><th>Выручка</th></tr></thead>
-            <tbody>
-                {% for row in report_data.offline_top_products %}
-                    <tr>
-                        <td>{{ row.product__name }}</td>
-                        <td>{{ row.quantity }}</td>
-                        <td>{{ row.revenue }} ₽</td>
-                    </tr>
-                {% empty %}
-                    <tr><td colspan="3">Офлайн-продаж за период нет.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="module">
+            <h2>🏆 Топ товаров офлайн</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Товар</th>
+                            <th>Кол-во</th>
+                            <th>Выручка</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report_data.offline_top_products %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td style="font-weight: 500;">{{ row.product__name }}</td>
+                                <td>{{ row.quantity }}</td>
+                                <td>{{ row.revenue }} ₽</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" style="text-align: center; padding: 20px; color: var(--mint-text-light);">Офлайн-продаж за период нет.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

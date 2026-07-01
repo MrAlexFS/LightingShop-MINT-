@@ -6,7 +6,7 @@ from shop.models import Category, Collection, Product
 
 
 class Command(BaseCommand):
-    help = 'Создаёт тестовые данные каталога для магазина МЯТЯ.'
+    help = 'Создаёт тестовые данные каталога для магазина МЯТА.'
 
     def handle(self, *args, **options):
         self.stdout.write('Создание тестовых данных каталога...')
@@ -18,8 +18,8 @@ class Command(BaseCommand):
                 'description': 'Готовые букеты для подарков, свиданий и праздников.',
                 'is_active': True,
                 'sort_order': 1,
-                'seo_title': 'Букеты цветов — МЯТЯ',
-                'seo_description': 'Купить букеты цветов с доставкой в магазине МЯТЯ.',
+                'seo_title': 'Букеты цветов — МЯТА',
+                'seo_description': 'Купить букеты цветов с доставкой в магазине МЯТА.',
             }
         )
 
@@ -30,8 +30,8 @@ class Command(BaseCommand):
                 'description': 'Розы, пионы, тюльпаны и другие цветы поштучно.',
                 'is_active': True,
                 'sort_order': 2,
-                'seo_title': 'Цветы поштучно — МЯТЯ',
-                'seo_description': 'Купить цветы поштучно в магазине МЯТЯ.',
+                'seo_title': 'Цветы поштучно — МЯТА',
+                'seo_description': 'Купить цветы поштучно в магазине МЯТА.',
             }
         )
 
@@ -42,7 +42,7 @@ class Command(BaseCommand):
                 'description': 'Цветочные композиции в коробках, корзинах и вазах.',
                 'is_active': True,
                 'sort_order': 3,
-                'seo_title': 'Цветочные композиции — МЯТЯ',
+                'seo_title': 'Цветочные композиции — МЯТА',
                 'seo_description': 'Купить цветочные композиции с доставкой.',
             }
         )
@@ -54,7 +54,7 @@ class Command(BaseCommand):
                 'description': 'Дополнительные подарки к букетам.',
                 'is_active': True,
                 'sort_order': 4,
-                'seo_title': 'Подарки к букетам — МЯТЯ',
+                'seo_title': 'Подарки к букетам — МЯТА',
                 'seo_description': 'Открытки, подарки и дополнения к букетам.',
             }
         )
@@ -62,8 +62,8 @@ class Command(BaseCommand):
         classic, _ = Collection.objects.update_or_create(
             slug='myatya-classic',
             defaults={
-                'name': 'МЯТЯ Classic',
-                'description': 'Классическая линейка букетов магазина МЯТЯ.',
+                'name': 'МЯТА Classic',
+                'description': 'Классическая линейка букетов магазина МЯТА.',
                 'is_active': True,
                 'sort_order': 1,
             }
@@ -139,7 +139,7 @@ class Command(BaseCommand):
                 'lead_time_days': None,
             },
             {
-                'name': 'Композиция МЯТЯ Box',
+                'name': 'Композиция МЯТА Box',
                 'slug': 'kompozitsiya-myatya-box',
                 'sku': 'MNT-CMP-001',
                 'description': 'Цветочная композиция в фирменной коробке.',
@@ -194,7 +194,7 @@ class Command(BaseCommand):
                 defaults={
                     **item,
                     'available': True,
-                    'seo_title': f'{item["name"]} — купить в МЯТЯ',
+                    'seo_title': f'{item["name"]} — купить в МЯТА',
                     'seo_description': item['description'],
                 }
             )

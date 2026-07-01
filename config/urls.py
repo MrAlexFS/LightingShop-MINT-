@@ -3,9 +3,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from shop.api_admin import api_site
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api-admin/', api_site.urls),
     path('', include('shop.urls')),
 ]
 

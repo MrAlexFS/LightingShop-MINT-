@@ -14,13 +14,21 @@ ALLOWED_HOSTS = config(
 
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    
+
+    'corsheaders',
+    'rest_framework',
+    'drf_spectacular',
+    'django_api_admin',
+
+    'image_uploader_widget',
+
     'shop.apps.ShopConfig',
 ]
 
@@ -31,6 +39,7 @@ CART_SESSION_ID = 'cart'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -138,3 +147,129 @@ YOOKASSA_VERIFY_WEBHOOK_IP = config(
     default=False,
     cast=bool,
 )
+
+
+# ---------- REST Framework ----------
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'POSTPROCESSING_HOOKS': [
+        'drf_spectacular.hooks.postprocess_schema_enums',
+        'django_api_admin.hooks.modify_schema',
+    ],
+}
+
+
+# ---------- CORS ----------
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:3000',
+    'http://localhost:5173',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:5173',
+]
+CORS_ALLOW_CREDENTIALS = True
+
+
+# ---------- Jazzmin (тема админки) ----------
+JAZZMIN_SETTINGS = {
+    'site_title': 'МЯТА — Управление',
+    'site_header': 'МЯТА',
+    'site_brand': 'МЯТА',
+    'welcome_sign': 'Добро пожаловать в панель управления магазином МЯТА',
+    'copyright': 'МЯТА © 2026',
+
+    'topmenu_links': [
+        {'name': '🏠 Главная', 'url': 'admin:index', 'permissions': ['auth.view_user']},
+        {'name': '📊 Дашборд', 'url': 'admin:shop_dashboard'},
+        {'name': '🛒 Магазин', 'url': '/', 'new_window': True},
+        {'model': 'shop.User'},
+    ],
+
+    'show_sidebar': True,
+    'navigation_expanded': True,
+    'order_with_respect_to': [
+        'shop',
+        'auth',
+    ],
+
+    'icons': {
+        'auth': 'fas fa-users-cog',
+        'auth.Group': 'fas fa-users',
+        'shop.User': 'fas fa-user',
+        'shop.Category': 'fas fa-tags',
+        'shop.Collection': 'fas fa-layer-group',
+        'shop.Product': 'fas fa-box-open',
+        'shop.ProductImage': 'fas fa-images',
+        'shop.Order': 'fas fa-shopping-cart',
+        'shop.OrderItem': 'fas fa-shopping-basket',
+        'shop.OrderStatusHistory': 'fas fa-history',
+        'shop.Payment': 'fas fa-credit-card',
+        'shop.StockMovement': 'fas fa-warehouse',
+        'shop.OfflineSale': 'fas fa-store',
+        'shop.OfflineSaleItem': 'fas fa-cash-register',
+        'shop.Supplier': 'fas fa-truck',
+        'shop.VerificationCode': 'fas fa-key',
+        'shop.EmailTemplate': 'fas fa-envelope',
+        'shop.Campaign': 'fas fa-bullhorn',
+        'shop.EmailLog': 'fas fa-paper-plane',
+    },
+
+    'default_icon_parents': 'fas fa-folder',
+    'default_icon_children': 'fas fa-circle',
+
+    'related_modal_active': True,
+
+    'custom_css': 'admin/css/mint_admin.css',
+    'custom_js': 'admin/js/mint_admin.js',
+
+    'show_ui_builder': False,
+
+    'changeform_format': 'horizontal_tabs',
+    'changeform_format_overrides': {
+        'shop.Product': 'vertical_tabs',
+        'shop.Order': 'horizontal_tabs',
+        'shop.OfflineSale': 'horizontal_tabs',
+    },
+
+    'animations': {
+        'delete_confirm_show': True,
+        'thechange_list_show': True,
+    },
+
+    'related_modal_open': 'Просмотр',
+    'related_modal_close': 'Закрыть',
+}
+
+JAZZMIN_UI_TWEAKS = {
+    'navbar_small_text': False,
+    'footer_small_text': False,
+    'body_small_text': False,
+    'brand_small_text': False,
+    'brand_colour': False,
+    'accent': 'accent-success',
+    'navbar': 'navbar-dark',
+    'no_navbar_border': False,
+    'navbar_fixed': True,
+    'layout_boxed': False,
+    'footer_fixed': False,
+    'sidebar_fixed': True,
+    'sidebar': 'sidebar-dark-success',
+    'sidebar_nav_small_text': False,
+    'sidebar_disable_expand': False,
+    'sidebar_nav_child_indent': True,
+    'sidebar_nav_compact_style': False,
+    'sidebar_nav_legacy_style': False,
+    'sidebar_nav_flat_style': False,
+    'theme': 'default',
+    'button_classes': {
+        'primary': 'btn-success',
+        'secondary': 'btn-secondary',
+        'info': 'btn-info',
+        'warning': 'btn-warning',
+        'danger': 'btn-danger',
+        'success': 'btn-success',
+    },
+    'actions_sticky_top': False,
+}

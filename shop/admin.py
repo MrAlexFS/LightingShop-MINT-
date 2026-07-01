@@ -1,11 +1,17 @@
+import json
+
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.core.exceptions import ValidationError
+from django.db import models
 from django.forms.models import BaseInlineFormSet
 from django.shortcuts import redirect, render
 from django.urls import path, reverse
 from django.utils.html import format_html
+
+from image_uploader_widget.admin import ImageUploaderInline
+from image_uploader_widget.widgets import ImageUploaderWidget
 
 from .forms import ReportPeriodForm, StockOperationForm, StockReportFilterForm
 
@@ -30,6 +36,7 @@ from .models import (
 )
 
 from .reports import (
+    get_dashboard_data,
     get_default_report_period,
     get_sales_report_data,
     get_stock_movements_report,
@@ -171,6 +178,10 @@ class VerificationCodeAdmin(admin.ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
+    formfield_overrides = {
+        models.ImageField: {'widget': ImageUploaderWidget},
+    }
+
     list_display = [
         'id',
         'name',
@@ -196,6 +207,10 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Collection)
 class CollectionAdmin(admin.ModelAdmin):
+    formfield_overrides = {
+        models.ImageField: {'widget': ImageUploaderWidget},
+    }
+
     list_display = [
         'id',
         'name',
@@ -221,9 +236,8 @@ class CollectionAdmin(admin.ModelAdmin):
     }
 
 
-class ProductImageInline(admin.TabularInline):
+class ProductImageInline(ImageUploaderInline):
     model = ProductImage
-    extra = 1
 
 
 @admin.register(Product)
@@ -233,6 +247,10 @@ class ProductAdmin(admin.ModelAdmin):
     inlines = [
         ProductImageInline,
     ]
+
+    formfield_overrides = {
+        models.ImageField: {'widget': ImageUploaderWidget},
+    }
 
     list_display = [
         'id',
@@ -354,6 +372,11 @@ class ProductAdmin(admin.ModelAdmin):
                 'reports/movements/',
                 self.admin_site.admin_view(self.stock_movements_report_view),
                 name='shop_stock_movements_report',
+            ),
+            path(
+                'dashboard/',
+                self.admin_site.admin_view(self.dashboard_view),
+                name='shop_dashboard',
             ),
         ]
 
@@ -573,6 +596,61 @@ class ProductAdmin(admin.ModelAdmin):
         return render(
             request,
             'admin/shop/reports/movements_report.html',
+            context,
+        )
+
+    def dashboard_view(self, request):
+        from .forms import ReportPeriodForm
+        from datetime import date, timedelta
+
+        form = ReportPeriodForm(request.GET or None)
+
+        start_date = None
+        end_date = None
+
+        if form.is_valid():
+            start_date = form.cleaned_data.get('start_date')
+            end_date = form.cleaned_data.get('end_date')
+
+        today = date.today()
+
+        if not start_date:
+            start_date = today - timedelta(days=30)
+        if not end_date:
+            end_date = today
+
+        data = get_dashboard_data(start_date=start_date, end_date=end_date)
+
+        days_count = (end_date - start_date).days + 1
+
+        import json
+
+        context = {
+            **self.admin_site.each_context(request),
+            'title': 'Дашборд',
+            'opts': self.model._meta,
+            'form': form,
+            'dashboard': data,
+            'today': today,
+            'today_minus_7': today - timedelta(days=7),
+            'today_minus_30': today - timedelta(days=30),
+            'today_minus_90': today - timedelta(days=90),
+            'days_count': days_count,
+            'chart_labels_json': json.dumps(data['chart_labels']),
+            'chart_sales_online_json': json.dumps([d['online'] for d in data['chart_sales_by_day']]),
+            'chart_sales_offline_json': json.dumps([d['offline'] for d in data['chart_sales_by_day']]),
+            'chart_sales_total_json': json.dumps([d['total'] for d in data['chart_sales_by_day']]),
+            'chart_orders_json': json.dumps(data['chart_orders_by_day']),
+            'status_labels_json': json.dumps([
+                dict(Order.STATUS_CHOICES).get(s, s)
+                for s in data['status_counts'].keys()
+            ]),
+            'status_values_json': json.dumps(list(data['status_counts'].values())),
+        }
+
+        return render(
+            request,
+            'admin/shop/reports/dashboard_full.html',
             context,
         )
 
@@ -1377,6 +1455,6 @@ class EmailLogAdmin(admin.ModelAdmin):
     ]
 
 
-admin.site.site_header = 'Администрирование магазина цветов МЯТЯ'
-admin.site.site_title = 'МЯТЯ'
+admin.site.site_header = 'Администрирование магазина цветов МЯТА'
+admin.site.site_title = 'МЯТА'
 admin.site.index_title = 'Панель управления'

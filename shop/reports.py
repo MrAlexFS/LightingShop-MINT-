@@ -1,16 +1,25 @@
-"""Отчеты магазина МЯТЯ.
+"""Отчеты магазина МЯТА.
 
 Этот модуль не меняет данные. Он только собирает агрегированную информацию
-для админских страниц: склад, движения и продажи.
+для админских страниц: склад, движения, продажи и дашборд.
 """
 
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 
-from django.db.models import Count, DecimalField, ExpressionWrapper, F, Sum
+from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum
 from django.utils import timezone
 
-from .models import OfflineSale, OfflineSaleItem, Order, OrderItem, Product, StockMovement
+from .models import (
+    Campaign,
+    OfflineSale,
+    OfflineSaleItem,
+    Order,
+    OrderItem,
+    Product,
+    StockMovement,
+    User,
+)
 
 
 def get_default_report_period(days=30):
@@ -177,4 +186,224 @@ def get_sales_report_data(*, start_date, end_date):
         'total_revenue': online_total + offline_total,
         'online_top_products': online_top_products,
         'offline_top_products': offline_top_products,
+    }
+
+
+def get_dashboard_data(*, start_date=None, end_date=None):
+    """Собирает все данные для главного дашборда админки.
+
+    Если start_date/end_date не указаны, используются последние 30 дней.
+    """
+    now = timezone.now()
+    today = timezone.localdate()
+
+    if end_date is None:
+        end_date = today
+    if start_date is None:
+        start_date = today - timedelta(days=30)
+
+    week_ago = today - timedelta(days=7)
+
+    today_start = timezone.make_aware(datetime.combine(today, time.min))
+    today_end = timezone.make_aware(datetime.combine(today, time.max))
+    week_start = timezone.make_aware(datetime.combine(week_ago, time.min))
+    period_start = timezone.make_aware(datetime.combine(start_date, time.min))
+    period_end = timezone.make_aware(datetime.combine(end_date, time.max))
+
+    # --- Ключевые метрики ---
+    total_products = Product.objects.count()
+    total_users = User.objects.count()
+    new_users_today = User.objects.filter(date_joined__gte=today_start).count()
+    new_users_week = User.objects.filter(date_joined__gte=week_start).count()
+
+    # Остатки
+    total_stock = Product.objects.aggregate(total=Sum('stock'))['total'] or 0
+    low_stock_products = list(
+        Product.objects.filter(
+            available=True,
+            stock__gt=0,
+            stock__lte=F('low_stock_threshold'),
+        ).select_related('category')[:10]
+    )
+    out_of_stock_products = list(
+        Product.objects.filter(stock=0, available=True).select_related('category')[:10]
+    )
+
+    # --- Заказы ---
+    orders_today = Order.objects.filter(created_at__gte=today_start).count()
+    orders_week = Order.objects.filter(created_at__gte=week_start).count()
+    orders_month = Order.objects.filter(created_at__range=(period_start, period_end)).count()
+
+    revenue_today = (
+        Order.objects.filter(
+            created_at__gte=today_start,
+            status__in=[Order.STATUS_PAID, Order.STATUS_ASSEMBLING, Order.STATUS_DELIVERED],
+        ).aggregate(total=Sum('total'))['total'] or Decimal('0')
+    )
+    revenue_week = (
+        Order.objects.filter(
+            created_at__gte=week_start,
+            status__in=[Order.STATUS_PAID, Order.STATUS_ASSEMBLING, Order.STATUS_DELIVERED],
+        ).aggregate(total=Sum('total'))['total'] or Decimal('0')
+    )
+    revenue_month = (
+        Order.objects.filter(
+            created_at__range=(period_start, period_end),
+            status__in=[Order.STATUS_PAID, Order.STATUS_ASSEMBLING, Order.STATUS_DELIVERED],
+        ).aggregate(total=Sum('total'))['total'] or Decimal('0')
+    )
+
+    # Офлайн продажи
+    offline_today = OfflineSale.objects.filter(sold_at__gte=today_start).count()
+    offline_week = OfflineSale.objects.filter(sold_at__gte=week_start).count()
+    offline_revenue_today = (
+        OfflineSale.objects.filter(sold_at__gte=today_start)
+        .aggregate(total=Sum('total'))['total'] or Decimal('0')
+    )
+    offline_revenue_week = (
+        OfflineSale.objects.filter(sold_at__gte=week_start)
+        .aggregate(total=Sum('total'))['total'] or Decimal('0')
+    )
+
+    # Статусы заказов
+    status_counts = dict(
+        Order.objects.values_list('status').annotate(count=Count('id')).values_list('status', 'count')
+    )
+
+    # Последние заказы
+    recent_orders = list(
+        Order.objects.select_related('user')
+        .order_by('-created_at')[:10]
+    )
+
+    # --- График: продажи по дням за период ---
+    days_count = (end_date - start_date).days + 1
+    if days_count > 90:
+        days_count = 90
+    if days_count < 7:
+        days_count = 7
+
+    sales_by_day = []
+    labels_by_day = []
+    for i in range(days_count - 1, -1, -1):
+        day = today - timedelta(days=i)
+        day_start = timezone.make_aware(datetime.combine(day, time.min))
+        day_end = timezone.make_aware(datetime.combine(day, time.max))
+
+        online = (
+            Order.objects.filter(
+                created_at__range=(day_start, day_end),
+                status__in=[Order.STATUS_PAID, Order.STATUS_ASSEMBLING, Order.STATUS_DELIVERED],
+            ).aggregate(total=Sum('total'))['total'] or Decimal('0')
+        )
+        offline = (
+            OfflineSale.objects.filter(sold_at__range=(day_start, day_end))
+            .aggregate(total=Sum('total'))['total'] or Decimal('0')
+        )
+
+        sales_by_day.append({
+            'date': day.strftime('%d.%m'),
+            'online': float(online),
+            'offline': float(offline),
+            'total': float(online + offline),
+        })
+        labels_by_day.append(day.strftime('%d.%m'))
+
+    # --- График: заказы по дням за период ---
+    orders_by_day = []
+    for i in range(days_count - 1, -1, -1):
+        day = today - timedelta(days=i)
+        day_start = timezone.make_aware(datetime.combine(day, time.min))
+        day_end = timezone.make_aware(datetime.combine(day, time.max))
+
+        count = Order.objects.filter(created_at__range=(day_start, day_end)).count()
+        orders_by_day.append(count)
+
+    # --- Топ товаров за период ---
+    line_total = ExpressionWrapper(
+        F('unit_price') * F('quantity'),
+        output_field=DecimalField(max_digits=12, decimal_places=2),
+    )
+    top_products_online = list(
+        OrderItem.objects.filter(order__created_at__range=(period_start, period_end))
+        .values('product__name')
+        .annotate(
+            total_qty=Sum('quantity'),
+            revenue=Sum(line_total),
+        )
+        .order_by('-revenue')[:5]
+    )
+
+    offline_line_total = ExpressionWrapper(
+        F('price') * F('quantity'),
+        output_field=DecimalField(max_digits=12, decimal_places=2),
+    )
+    top_products_offline = list(
+        OfflineSaleItem.objects.filter(sale__sold_at__range=(period_start, period_end))
+        .values('product__name')
+        .annotate(
+            total_qty=Sum('quantity'),
+            revenue=Sum(offline_line_total),
+        )
+        .order_by('-revenue')[:5]
+    )
+
+    # Объединяем топ
+    all_top = {}
+    for row in top_products_online:
+        name = row['product__name']
+        all_top[name] = all_top.get(name, {'name': name, 'qty': 0, 'revenue': Decimal('0')})
+        all_top[name]['qty'] += row['total_qty'] or 0
+        all_top[name]['revenue'] += row['revenue'] or Decimal('0')
+    for row in top_products_offline:
+        name = row['product__name']
+        all_top[name] = all_top.get(name, {'name': name, 'qty': 0, 'revenue': Decimal('0')})
+        all_top[name]['qty'] += row['total_qty'] or 0
+        all_top[name]['revenue'] += row['revenue'] or Decimal('0')
+
+    top_products = sorted(all_top.values(), key=lambda x: x['revenue'], reverse=True)[:5]
+
+    return {
+        # Период
+        'start_date': start_date,
+        'end_date': end_date,
+
+        # Метрики
+        'total_products': total_products,
+        'total_users': total_users,
+        'new_users_today': new_users_today,
+        'new_users_week': new_users_week,
+        'total_stock': total_stock,
+        'low_stock_count': len(low_stock_products),
+        'out_of_stock_count': len(out_of_stock_products),
+        'low_stock_products': low_stock_products,
+        'out_of_stock_products': out_of_stock_products,
+
+        # Заказы
+        'orders_today': orders_today,
+        'orders_week': orders_week,
+        'orders_month': orders_month,
+        'revenue_today': revenue_today,
+        'revenue_week': revenue_week,
+        'revenue_month': revenue_month,
+
+        # Офлайн
+        'offline_today': offline_today,
+        'offline_week': offline_week,
+        'offline_revenue_today': offline_revenue_today,
+        'offline_revenue_week': offline_revenue_week,
+
+        # Статусы
+        'status_counts': status_counts,
+
+        # Последние заказы
+        'recent_orders': recent_orders,
+
+        # Графики
+        'chart_labels': labels_by_day,
+        'chart_sales_by_day': sales_by_day,
+        'chart_orders_by_day': orders_by_day,
+
+        # Топ товаров
+        'top_products': top_products,
     }

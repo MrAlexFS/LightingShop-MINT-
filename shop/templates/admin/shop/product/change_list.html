@@ -3,19 +3,22 @@
 
 {% block object-tools-items %}
     <li>
-        <a href="{% url 'admin:shop_reports_dashboard' %}" class="viewsitelink">Отчеты магазина</a>
+        <a href="{% url 'admin:shop_dashboard' %}" class="viewsitelink">📊 Дашборд</a>
     </li>
     <li>
-        <a href="{% url 'admin:shop_stock_report' %}" class="viewsitelink">Остатки</a>
+        <a href="{% url 'admin:shop_reports_dashboard' %}" class="viewsitelink">📈 Отчёты</a>
     </li>
     <li>
-        <a href="{% url 'admin:shop_sales_report' %}" class="viewsitelink">Продажи</a>
+        <a href="{% url 'admin:shop_stock_report' %}" class="viewsitelink">📦 Остатки</a>
     </li>
     <li>
-        <a href="{% url 'admin:shop_stock_movements_report' %}" class="viewsitelink">Движения склада</a>
+        <a href="{% url 'admin:shop_sales_report' %}" class="viewsitelink">💰 Продажи</a>
     </li>
     <li>
-        <a href="{% url 'admin:shop_product_stock_operation' %}" class="addlink">Складская операция</a>
+        <a href="{% url 'admin:shop_stock_movements_report' %}" class="viewsitelink">📋 Движения</a>
+    </li>
+    <li>
+        <a href="{% url 'admin:shop_product_stock_operation' %}" class="addlink">➕ Складская операция</a>
     </li>
     {{ block.super }}
 {% endblock %}
