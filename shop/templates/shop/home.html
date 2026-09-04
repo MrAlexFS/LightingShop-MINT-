@@ -1,0 +1,77 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+{% block title %}МЯТА — цветы и авторские букеты с доставкой{% endblock %}
+{% block meta_description %}Купить свежие цветы и авторские букеты с доставкой по Белореченску. Фото перед отправкой, бережная упаковка и доставка точно ко времени.{% endblock %}
+{% block og_title %}МЯТА — авторские букеты с доставкой по Белореченску{% endblock %}
+{% block og_description %}Свежие цветы, современная флористика и бережная доставка точно ко времени.{% endblock %}
+{% block main_class %}home-main{% endblock %}
+
+{% block content %}
+<section class="home-hero">
+    <div class="home-hero-content">
+        <span class="eyebrow">Студия цветов МЯТА</span>
+        <h1>Цветы, которые остаются в памяти</h1>
+        <p>Собираем современные букеты, бережно упаковываем и доставляем точно ко времени.</p>
+        <div class="hero-actions">
+            <a class="button button-dark" href="{% url 'shop:product_list' %}">Выбрать букет</a>
+            <a class="button button-ghost" href="{% url 'shop:contacts' %}">Заказать свой</a>
+        </div>
+        <div class="hero-features">
+            <span><b>от 60 минут</b> на сборку</span>
+            <span><b>Фото букета</b> перед доставкой</span>
+            <span><b>Ежедневно</b> без выходных</span>
+        </div>
+    </div>
+    <div class="home-hero-image">
+        <span class="hero-orbit hero-orbit-one"></span>
+        <span class="hero-orbit hero-orbit-two"></span>
+        <picture>
+            <source srcset="{% static 'shop/img/promo-bouquet.jpg
+            
+            ' %}" type="image/webp">
+            <img src="{% static 'shop/img/promo-bouquet.jpg' %}" width="1920" height="632" alt="Большой авторский букет из розовых и мятных роз" fetchpriority="high" decoding="async">
+        </picture>
+        <span class="hero-note">Собрано<br>с заботой</span>
+    </div>
+</section>
+
+<div class="page-shell home-sections">
+    {% if categories %}
+    <section class="section-block" aria-labelledby="categories-title">
+        <div class="section-heading">
+            <div><span class="eyebrow">Каталог</span><h2 id="categories-title">Найдите букет по настроению</h2></div>
+            <a href="{% url 'shop:product_list' %}">Весь каталог</a>
+        </div>
+        <div class="category-grid">
+            {% for category in categories %}
+                <a class="category-card" href="{% url 'shop:product_list' %}?category={{ category.slug }}">
+                    {% if category.image %}<img src="{{ category.image.url }}" alt="" loading="lazy">{% else %}<span class="category-flower">✿</span>{% endif %}
+                    <span><strong>{{ category.name }}</strong><small>{{ category.description|truncatechars:70 }}</small></span>
+                    <b aria-hidden="true">→</b>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if featured_products %}
+    <section class="section-block" aria-labelledby="featured-title">
+        <div class="section-heading">
+            <div><span class="eyebrow">Выбор флористов</span><h2 id="featured-title">Популярные букеты</h2></div>
+            <a href="{% url 'shop:product_list' %}">Смотреть все</a>
+        </div>
+        <div class="product-grid">
+            {% for product in featured_products %}
+                {% include 'shop/partials/product_card.html' with product=product %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="service-strip" aria-label="Преимущества">
+        <article><span>01</span><div><h3>Свежие цветы</h3><p>Получаем поставки несколько раз в неделю и следим за качеством каждого стебля.</p></div></article>
+        <article><span>02</span><div><h3>Точно ко времени</h3><p>Согласуем удобный интервал и сообщим, когда курьер отправится к получателю.</p></div></article>
+        <article><span>03</span><div><h3>Ваше настроение</h3><p>Добавим открытку, подберём упаковку и учтём важные детали вашего подарка.</p></div></article>
+    </section>
+</div>
+{% endblock %}

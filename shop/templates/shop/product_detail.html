@@ -1,72 +1,137 @@
 {% extends 'shop/base.html' %}
-{% block title %}{{ product.name }} – FlowerShop{% endblock %}
-{% block meta_description %}{{ product.description|truncatechars:160 }}{% endblock %}
+{% block title %}{{ product.seo_title|default:product.name }}{% endblock %}
+{% block meta_description %}{{ product.seo_description|default:product.description|truncatechars:160 }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ product.name }} — купить в студии МЯТА{% endblock %}
+{% block og_description %}{{ product.seo_description|default:product.description|truncatechars:180 }}{% endblock %}
+{% block og_image %}{% if product.image %}{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block extra_head %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org/",
   "@type": "Product",
-  "name": "{{ product.name }}",
-  "image": "{% if product.image %}{{ request.build_absolute_uri }}{{ product.image.url }}{% endif %}",
-  "description": "{{ product.description|truncatechars:300 }}",
+  "name": "{{ product.name|escapejs }}",
+  "url": "{{ request.scheme }}://{{ request.get_host }}{{ product.get_absolute_url }}",
+  "image": "{% if product.image %}{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}{% endif %}",
+  "description": "{{ product.description|truncatechars:300|escapejs }}",
+  "sku": "{{ product.sku|default:product.pk|escapejs }}",
+  "brand": {"@type": "Brand", "name": "МЯТА"},
   "offers": {
     "@type": "Offer",
+    "url": "{{ request.scheme }}://{{ request.get_host }}{{ product.get_absolute_url }}",
     "priceCurrency": "RUB",
     "price": "{{ product.price }}",
     "availability": "{% if product.can_be_ordered %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
   }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Главная", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'shop:home' %}"},
+    {"@type": "ListItem", "position": 2, "name": "Каталог", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'shop:product_list' %}"},
+    {"@type": "ListItem", "position": 3, "name": "{{ product.name|escapejs }}", "item": "{{ request.scheme }}://{{ request.get_host }}{{ product.get_absolute_url }}"}
+  ]
+}
+</script>
+<meta property="product:price:amount" content="{{ product.price }}">
+<meta property="product:price:currency" content="RUB">
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-6">
-            {% if product.image %}
-                <img src="{{ product.image.url }}" class="img-fluid" alt="{{ product.name }}">
-            {% endif %}
-        </div>
+<div class="page-shell product-page">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="{% url 'shop:home' %}">Главная</a><span>/</span>
+        <a href="{% url 'shop:product_list' %}">Каталог</a><span>/</span>
+        <a href="{% url 'shop:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a><span>/</span>
+        <span>{{ product.name }}</span>
+    </nav>
 
-        <div class="col-md-6">
-            <h1>{{ product.name }}</h1>
-
-            <p class="text-muted">
-                Категория: {{ product.category.name }}
-            </p>
-
-            <p>{{ product.description }}</p>
-
-            <p class="fs-4 fw-bold">
-                {{ product.price }} ₽
-            </p>
-
-            {% if product.can_be_ordered %}
-                <form action="{% url 'shop:cart_add' product.id %}" method="post">
-                    {% csrf_token %}
-                    <input type="hidden" name="quantity" value="1">
-
-                    {% if product.availability_type == product.AVAILABILITY_PREORDER %}
-                        <button type="submit" class="btn btn-success">
-                            Оформить под заказ
-                        </button>
-                    {% else %}
-                        <button type="submit" class="btn btn-success">
-                            В корзину
-                        </button>
-                    {% endif %}
-                </form>
-            {% else %}
-                {% if product.availability_type == product.AVAILABILITY_PREORDER %}
-                    <button class="btn btn-secondary" disabled>
-                        Под заказ недоступен
-                    </button>
-                {% else %}
-                    <button class="btn btn-secondary" disabled>
-                        Нет в наличии
+    <section class="product-hero">
+        <div class="product-gallery" data-gallery>
+            <div class="gallery-thumbs" aria-label="Изображения товара">
+                {% if product.image %}
+                    <button class="gallery-thumb is-active" type="button" data-gallery-thumb data-image="{{ product.image.url }}" aria-label="Главное изображение">
+                        <img src="{{ product.image.url }}" alt="">
                     </button>
                 {% endif %}
-            {% endif %}
+                {% for item in product.images.all %}
+                    <button class="gallery-thumb" type="button" data-gallery-thumb data-image="{{ item.image.url }}" aria-label="Изображение {{ forloop.counter|add:1 }}">
+                        <img src="{{ item.image.url }}" alt="">
+                    </button>
+                {% endfor %}
+            </div>
+            <div class="gallery-main">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" data-gallery-main>
+                {% else %}
+                    <span class="image-placeholder">МЯТА</span>
+                {% endif %}
+            </div>
         </div>
-    </div>
+
+        <div class="product-summary">
+            <span class="eyebrow">{{ product.category.name }}</span>
+            <h1>{{ product.name }}</h1>
+            <div class="availability-row">
+                {% if product.can_be_ordered %}<span class="stock-dot"></span><b>Можно заказать</b>{% else %}<span class="stock-dot is-empty"></span><b>Нет в наличии</b>{% endif %}
+                {% if product.sku %}<span>Артикул: {{ product.sku }}</span>{% endif %}
+            </div>
+            {% if product.description %}<p class="product-lead">{{ product.description|truncatechars:230 }}</p>{% endif %}
+            <dl class="product-meta">
+                <div><dt>Тип</dt><dd>{{ product.get_product_type_display }}</dd></div>
+                {% if product.collection %}<div><dt>Коллекция</dt><dd>{{ product.collection.name }}</dd></div>{% endif %}
+                {% if product.lead_time_days %}<div><dt>Подготовка</dt><dd>{{ product.lead_time_days }} дн.</dd></div>{% endif %}
+            </dl>
+        </div>
+
+        <aside class="purchase-card">
+            <div class="purchase-price">
+                <strong>{{ product.price|floatformat:-2 }} ₽</strong>
+                {% if product.old_price %}<del>{{ product.old_price|floatformat:-2 }} ₽</del>{% endif %}
+            </div>
+            <p>Бережно упакуем и добавим карточку по вашему желанию.</p>
+            {% if product.can_be_ordered %}
+                <form action="{% url 'shop:cart_add' product.id %}" method="post" class="purchase-form">
+                    {% csrf_token %}
+                    <label class="quantity-field">
+                        <span>Количество</span>
+                        <input type="number" name="quantity" min="1" {% if product.availability_type != product.AVAILABILITY_PREORDER %}max="{{ product.stock }}"{% endif %} value="1">
+                    </label>
+                    <button class="button button-dark button-block" type="submit">
+                        {% if product.availability_type == product.AVAILABILITY_PREORDER %}Оформить под заказ{% else %}Добавить в корзину{% endif %}
+                    </button>
+                </form>
+            {% else %}
+                <button class="button button-muted button-block" type="button" disabled>Сейчас недоступен</button>
+            {% endif %}
+            <a class="button button-ghost button-block" href="{% url 'shop:contacts' %}">Уточнить у флориста</a>
+        </aside>
+    </section>
+
+    {% if recommendations %}
+        <section class="section-block" aria-labelledby="recommendations-title">
+            <div class="section-heading">
+                <div><span class="eyebrow">Вам может понравиться</span><h2 id="recommendations-title">Рекомендуем также</h2></div>
+                <a href="{% url 'shop:product_list' %}?category={{ product.category.slug }}">Смотреть все</a>
+            </div>
+            <div class="product-grid product-grid-compact">
+                {% for product in recommendations %}
+                    {% include 'shop/partials/product_card.html' with product=product %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="product-description">
+        <div><span class="eyebrow">Подробнее</span><h2>Описание</h2></div>
+        <div>
+            <p>{{ product.description|default:'Авторская композиция от флористов студии МЯТА. Состав и оттенки могут немного меняться в зависимости от сезонности цветов, сохраняя настроение и стоимость букета.'|linebreaksbr }}</p>
+            <p class="note">Каждый букет живой и уникальный. Перед заменой отдельных цветов мы согласуем изменения с вами.</p>
+        </div>
+    </section>
+</div>
 {% endblock %}

@@ -1,15 +1,10 @@
-{% if page.has_other_pages %}
-<nav>
-  <ul class="pagination">
-    {% if page.has_previous %}
-      <li class="page-item"><a class="page-link" href="?page={{ page.previous_page_number }}">&laquo;</a></li>
-    {% endif %}
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Страницы каталога">
+    {% if page.has_previous %}<a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page.previous_page_number }}" aria-label="Предыдущая страница">←</a>{% endif %}
     {% for num in page.paginator.page_range %}
-      <li class="page-item {% if page.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+        {% if num == page.number %}<span class="is-current" aria-current="page">{{ num }}</span>
+        {% elif num >= page.number|add:'-2' and num <= page.number|add:'2' %}<a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ num }}">{{ num }}</a>{% endif %}
     {% endfor %}
-    {% if page.has_next %}
-      <li class="page-item"><a class="page-link" href="?page={{ page.next_page_number }}">&raquo;</a></li>
-    {% endif %}
-  </ul>
+    {% if page.has_next %}<a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page.next_page_number }}" aria-label="Следующая страница">→</a>{% endif %}
 </nav>
 {% endif %}

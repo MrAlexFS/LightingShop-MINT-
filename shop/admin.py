@@ -10,11 +10,16 @@ from django.shortcuts import redirect, render
 from django.urls import path, reverse
 from django.utils.html import format_html
 
+from django.contrib.admin import ModelAdmin
+
 from image_uploader_widget.admin import ImageUploaderInline
 from image_uploader_widget.widgets import ImageUploaderWidget
 
 from .forms import ReportPeriodForm, StockOperationForm, StockReportFilterForm
 
+# -----------------------------------------------
+# Безусловный импорт ВСЕХ моделей (нужен для стандартных регистраций)
+# -----------------------------------------------
 from .models import (
     Campaign,
     Category,
@@ -35,6 +40,7 @@ from .models import (
     VerificationCode,
 )
 
+
 from .reports import (
     get_dashboard_data,
     get_default_report_period,
@@ -52,6 +58,7 @@ from .services import (
     process_offline_sale,
 )
 
+# =============== СТАНДАРТНЫЕ РЕГИСТРАЦИИ (через @admin.register) ===============
 
 @admin.register(User)
 class UserAdmin(DjangoUserAdmin):
@@ -1455,6 +1462,41 @@ class EmailLogAdmin(admin.ModelAdmin):
     ]
 
 
-admin.site.site_header = 'Администрирование магазина цветов МЯТА'
-admin.site.site_title = 'МЯТА'
-admin.site.index_title = 'Панель управления'
+# =============== РЕГИСТРАЦИЯ В API-АДМИНКЕ (только при USE_API_ADMIN = True) ===============
+import django.conf as conf
+
+if getattr(conf.settings, 'USE_API_ADMIN', False):
+    from django_api_admin.sites import site
+    from django_api_admin.exceptions import AlreadyRegistered
+
+    # Регистрируем модели напрямую с обычными Admin-классами
+    models_and_admins = [
+        (User, UserAdmin),
+        (VerificationCode, VerificationCodeAdmin),
+        (Category, CategoryAdmin),
+        (Collection, CollectionAdmin),
+        (Product, ProductAdmin),
+        (ProductImage, ProductImageAdmin),
+        (Supplier, SupplierAdmin),
+        (Order, OrderAdmin),
+        (OrderItem, OrderItemAdmin),
+        (OrderStatusHistory, OrderStatusHistoryAdmin),
+        (Payment, PaymentAdmin),
+        (OfflineSale, OfflineSaleAdmin),
+        (OfflineSaleItem, OfflineSaleItemAdmin),
+        (StockMovement, StockMovementAdmin),
+        (EmailTemplate, EmailTemplateAdmin),
+        (Campaign, CampaignAdmin),
+        (EmailLog, EmailLogAdmin),
+    ]
+
+    for model, admin_cls in models_and_admins:
+        try:
+            site.register(model, admin_cls)
+        except AlreadyRegistered:
+            pass
+
+    # Заголовки API-админки
+    site.site_header = getattr(conf.settings, 'API_ADMIN_SITE_HEADER', 'МЯТА API')
+    site.site_title = getattr(conf.settings, 'API_ADMIN_SITE_TITLE', 'МЯТА API Admin')
+    site.index_title = getattr(conf.settings, 'API_ADMIN_INDEX_TITLE', 'Панель управления API')

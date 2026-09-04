@@ -1,135 +1,64 @@
 {% extends 'shop/base.html' %}
-
-{% block title %}Оформление заказа{% endblock %}
-
+{% block title %}Оформление заказа — МЯТА{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
 {% block content %}
-<h1 class="mb-4">Оформление заказа</h1>
+<div class="page-shell checkout-page">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="{% url 'shop:home' %}">Главная</a><span>/</span><a href="{% url 'shop:cart_detail' %}">Корзина</a><span>/</span><span>Оформление</span></nav>
+    <div class="page-heading"><div><span class="eyebrow">Последний шаг</span><h1>Оформление заказа</h1></div></div>
 
-<div class="row">
-    <div class="col-md-7">
-        <form method="post" class="card card-body shadow-sm">
+    <div class="checkout-layout">
+        <form method="post" class="checkout-form" novalidate>
             {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
 
-            <h2 class="h5 mb-3">Данные покупателя</h2>
-
-            <div class="mb-3">
-                {{ form.customer_name.label_tag }}
-                {{ form.customer_name }}
-                {{ form.customer_name.errors }}
-            </div>
-
-            <div class="mb-3">
-                {{ form.customer_phone.label_tag }}
-                {{ form.customer_phone }}
-                {{ form.customer_phone.errors }}
-            </div>
-
-            <div class="mb-3">
-                {{ form.customer_email.label_tag }}
-                {{ form.customer_email }}
-                <div class="form-text">
-                    Email необязателен. Позже его можно будет подтвердить в личном кабинете.
+            <fieldset class="form-section">
+                <legend><span>01</span> Данные покупателя</legend>
+                <div class="form-grid">
+                    <div class="field-group">{{ form.customer_name.label_tag }}{{ form.customer_name }}{{ form.customer_name.errors }}</div>
+                    <div class="field-group">{{ form.customer_phone.label_tag }}{{ form.customer_phone }}{{ form.customer_phone.errors }}</div>
+                    <div class="field-group field-wide">{{ form.customer_email.label_tag }}{{ form.customer_email }}<small>Email необязателен — на него можно отправить чек.</small>{{ form.customer_email.errors }}</div>
                 </div>
-                {{ form.customer_email.errors }}
-            </div>
+            </fieldset>
 
-            <hr>
-
-            <h2 class="h5 mb-3">Доставка</h2>
-
-            <div class="mb-3">
-                {{ form.delivery_method.label_tag }}
-                {{ form.delivery_method }}
-                {{ form.delivery_method.errors }}
-            </div>
-
-            <div class="mb-3">
-                {{ form.delivery_address.label_tag }}
-                {{ form.delivery_address }}
-                {{ form.delivery_address.errors }}
-            </div>
-
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    {{ form.delivery_date.label_tag }}
-                    {{ form.delivery_date }}
-                    {{ form.delivery_date.errors }}
+            <fieldset class="form-section">
+                <legend><span>02</span> Получение заказа</legend>
+                <div class="form-grid">
+                    <div class="field-group field-wide">{{ form.delivery_method.label_tag }}{{ form.delivery_method }}{{ form.delivery_method.errors }}</div>
+                    <div class="field-group field-wide" data-delivery-address>{{ form.delivery_address.label_tag }}{{ form.delivery_address }}{{ form.delivery_address.errors }}</div>
+                    <div class="field-group">{{ form.delivery_date.label_tag }}{{ form.delivery_date }}{{ form.delivery_date.errors }}</div>
+                    <div class="field-group">{{ form.delivery_time_from.label_tag }}{{ form.delivery_time_from }}{{ form.delivery_time_from.errors }}</div>
+                    <div class="field-group">{{ form.delivery_time_to.label_tag }}{{ form.delivery_time_to }}{{ form.delivery_time_to.errors }}</div>
                 </div>
+            </fieldset>
 
-                <div class="col-md-4 mb-3">
-                    {{ form.delivery_time_from.label_tag }}
-                    {{ form.delivery_time_from }}
-                    {{ form.delivery_time_from.errors }}
+            <fieldset class="form-section">
+                <legend><span>03</span> Получатель и пожелания</legend>
+                <div class="form-grid">
+                    <div class="field-group">{{ form.recipient_name.label_tag }}{{ form.recipient_name }}<small>Оставьте пустым, если получатель — вы.</small>{{ form.recipient_name.errors }}</div>
+                    <div class="field-group">{{ form.recipient_phone.label_tag }}{{ form.recipient_phone }}{{ form.recipient_phone.errors }}</div>
+                    <div class="field-group field-wide">{{ form.card_text.label_tag }}{{ form.card_text }}{{ form.card_text.errors }}</div>
+                    <div class="field-group field-wide">{{ form.comment.label_tag }}{{ form.comment }}{{ form.comment.errors }}</div>
                 </div>
+            </fieldset>
 
-                <div class="col-md-4 mb-3">
-                    {{ form.delivery_time_to.label_tag }}
-                    {{ form.delivery_time_to }}
-                    {{ form.delivery_time_to.errors }}
-                </div>
-            </div>
-
-            <hr>
-
-            <h2 class="h5 mb-3">Получатель</h2>
-
-            <div class="mb-3">
-                {{ form.recipient_name.label_tag }}
-                {{ form.recipient_name }}
-                <div class="form-text">
-                    Можно оставить пустым, если получатель — вы.
-                </div>
-                {{ form.recipient_name.errors }}
-            </div>
-
-            <div class="mb-3">
-                {{ form.recipient_phone.label_tag }}
-                {{ form.recipient_phone }}
-                {{ form.recipient_phone.errors }}
-            </div>
-
-            <div class="mb-3">
-                {{ form.card_text.label_tag }}
-                {{ form.card_text }}
-                <div class="form-text">
-                    Текст открытки, если нужно вложить поздравление.
-                </div>
-                {{ form.card_text.errors }}
-            </div>
-
-            <div class="mb-3">
-                {{ form.comment.label_tag }}
-                {{ form.comment }}
-                {{ form.comment.errors }}
-            </div>
-
-            <button type="submit" class="btn btn-primary">
-                Создать заказ и перейти к оплате
-            </button>
+            <button class="button button-dark button-large" type="submit">Создать заказ и перейти к оплате</button>
+            <p class="form-consent">Нажимая кнопку, вы подтверждаете правильность данных заказа.</p>
         </form>
-    </div>
 
-    <div class="col-md-5">
-        <div class="card card-body shadow-sm">
-            <h2 class="h5 mb-3">Ваш заказ</h2>
-
-            {% for item in cart %}
-                <div class="d-flex justify-content-between border-bottom py-2">
-                    <div>
-                        <strong>{{ item.product.name }}</strong><br>
-                        <small>{{ item.quantity }} × {{ item.price }} ₽</small>
+        <aside class="checkout-summary">
+            <span class="eyebrow">Ваш заказ</span>
+            <div class="checkout-products">
+                {% for item in cart %}
+                    <div class="checkout-product">
+                        {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="">{% else %}<span class="mini-placeholder">М</span>{% endif %}
+                        <div><strong>{{ item.product.name }}</strong><span>{{ item.quantity }} × {{ item.price|floatformat:-2 }} ₽</span></div>
+                        <b>{{ item.total_price|floatformat:-2 }} ₽</b>
                     </div>
-                    <div>
-                        {{ item.total_price }} ₽
-                    </div>
-                </div>
-            {% endfor %}
-
-            <div class="d-flex justify-content-between mt-3">
-                <strong>Итого:</strong>
-                <strong>{{ cart.get_total_price }} ₽</strong>
+                {% endfor %}
             </div>
-        </div>
+            <div class="summary-total"><span>Итого</span><strong>{{ cart.get_total_price|floatformat:-2 }} ₽</strong></div>
+            <p class="summary-note">Стоимость доставки уточнит менеджер после подтверждения адреса.</p>
+        </aside>
     </div>
 </div>
 {% endblock %}

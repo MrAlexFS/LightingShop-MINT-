@@ -1,0 +1,16 @@
+{% extends 'shop/base.html' %}
+{% block title %}Как заказать цветы — МЯТА{% endblock %}
+{% block meta_description %}Как заказать букет в студии МЯТА: выбор цветов, оформление, подтверждение, фото готового букета и доставка по Белореченску.{% endblock %}
+{% block content %}
+<div class="page-shell info-page">
+    <nav class="breadcrumbs"><a href="{% url 'shop:home' %}">Главная</a><span>/</span><span>Как заказать</span></nav>
+    <header class="info-hero"><span class="eyebrow">Всё просто</span><h1>Как заказать букет</h1><p>От выбора цветов до вручения — всего несколько понятных шагов.</p></header>
+    <section class="steps-grid">
+        <article><span>01</span><h2>Выберите букет</h2><p>Найдите готовую композицию в каталоге или напишите нам, если нужен индивидуальный вариант.</p><a href="{% url 'shop:product_list' %}">Перейти в каталог →</a></article>
+        <article><span>02</span><h2>Укажите детали</h2><p>Добавьте контакт получателя, адрес, удобное время и текст для открытки.</p></article>
+        <article><span>03</span><h2>Подтвердите заказ</h2><p>Менеджер проверит наличие цветов, уточнит доставку и подтвердит итоговую сумму.</p></article>
+        <article><span>04</span><h2>Получите фото</h2><p>Перед отправкой покажем готовый букет. Курьер бережно доставит его точно ко времени.</p></article>
+    </section>
+    <section class="callout"><div><span class="eyebrow">Нужна помощь?</span><h2>Подберём цветы под ваш повод и бюджет</h2></div><a class="button button-dark" href="{% url 'shop:contacts' %}">Написать флористу</a></section>
+</div>
+{% endblock %}

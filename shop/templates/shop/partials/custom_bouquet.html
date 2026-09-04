@@ -1,0 +1,15 @@
+{% load static %}
+<section class="custom-bouquet" aria-labelledby="custom-bouquet-title">
+    <div class="custom-bouquet-media">
+        <picture>
+            <source srcset="{% static 'shop/img/custom-bouquet-banner.webp' %}" type="image/webp">
+            <img src="{% static 'shop/img/custom-bouquet-banner.png' %}" width="1920" height="632" alt="Флорист держит большой букет из розовых и мятных роз" loading="lazy" decoding="async">
+        </picture>
+    </div>
+    <div class="custom-bouquet-content">
+        <span class="eyebrow">Флорист соберёт для вас</span>
+        <h2 id="custom-bouquet-title">Не нашли нужный букет?</h2>
+        <p>Создадим композицию по вашим пожеланиям, бюджету и поводу.</p>
+        <a class="button button-light" href="{% url 'shop:contacts' %}">Связаться с нами</a>
+    </div>
+</section>

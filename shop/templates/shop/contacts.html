@@ -1,0 +1,19 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+{% block title %}Контакты цветочной студии МЯТА{% endblock %}
+{% block meta_description %}Телефон, адрес, график работы и мессенджеры цветочной студии МЯТА в Белореченске.{% endblock %}
+{% block content %}
+<div class="page-shell info-page contacts-page">
+    <nav class="breadcrumbs"><a href="{% url 'shop:home' %}">Главная</a><span>/</span><span>Контакты</span></nav>
+    <header class="info-hero"><span class="eyebrow">Всегда на связи</span><h1>Контакты</h1><p>Заезжайте в студию или напишите нам — поможем выбрать цветы.</p></header>
+    <div class="contacts-layout">
+        <div class="map-card" aria-label="Схема расположения студии"><span class="map-road road-one"></span><span class="map-road road-two"></span><span class="map-road road-three"></span><span class="map-pin">МЯТА</span></div>
+        <div class="contact-cards">
+            <article><span>Телефон</span><a href="tel:{{ shop_phone_href }}">{{ shop_phone }}</a><small>Звонки и мессенджеры</small></article>
+            <article><span>Адрес</span><strong>{{ shop_address }}</strong><small>{{ shop_hours }}</small></article>
+            <article><span>Написать</span><div class="contact-buttons"><a href="{{ shop_telegram_url }}" target="_blank" rel="noopener noreferrer"><img src="{% static 'shop/img/social-telegram.svg' %}" width="24" height="24" alt="">Telegram</a><a href="{{ shop_whatsapp_url }}" target="_blank" rel="noopener noreferrer"><img src="{% static 'shop/img/social-whatsapp.svg' %}" width="24" height="24" alt="">WhatsApp</a></div></article>
+            <a class="button button-dark button-block" href="https://yandex.ru/maps/?text={{ shop_address|urlencode }}" target="_blank" rel="noopener">Открыть в Яндекс Картах</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,24 +1,39 @@
 {% extends 'shop/base.html' %}
-{% block title %}Личный кабинет{% endblock %}
+{% block title %}Личный кабинет — МЯТА{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
 {% block content %}
-<h1>Мои заказы</h1>
-{% if page_obj %}
-  <table class="table">
-    <thead><tr><th>№</th><th>Дата</th><th>Сумма</th><th>Статус</th><th></th></tr></thead>
-    <tbody>
-    {% for order in page_obj %}
-      <tr>
-        <td>{{ order.id }}</td>
-        <td>{{ order.created_at|date:"d.m.Y" }}</td>
-        <td>{{ order.total }} ₽</td>
-        <td>{{ order.get_status_display }}</td>
-        <td><a href="{% url 'shop:order_detail' order.id %}" class="btn btn-sm btn-outline-primary">Детали</a></td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  {% include 'shop/pagination.html' with page=page_obj %}
-{% else %}
-  <p>У вас пока нет заказов.</p>
-{% endif %}
+<div class="page-shell account-page">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="{% url 'shop:home' %}">Главная</a><span>/</span><span>Личный кабинет</span></nav>
+
+    <section class="account-overview">
+        <article class="profile-card">
+            <span class="profile-avatar">{{ user.first_name|first|default:'М' }}{{ user.last_name|first }}</span>
+            <div><span class="eyebrow">Ваш профиль</span><h1>{{ user.get_full_name|default:user.first_name|default:'Покупатель МЯТА' }}</h1><p>{{ user.phone }}</p>{% if user.email %}<p>{{ user.email }}</p>{% endif %}</div>
+        </article>
+        <article class="account-stat"><span>Заказы</span><strong>{{ orders_count }}</strong><small>Вся история покупок сохраняется здесь</small></article>
+        <a class="account-logout" href="{% url 'shop:logout' %}">Выйти из аккаунта →</a>
+    </section>
+
+    <section class="section-block" aria-labelledby="orders-title">
+        <div class="section-heading"><div><span class="eyebrow">История</span><h2 id="orders-title">Мои заказы</h2></div></div>
+        {% if page_obj %}
+            <div class="order-list">
+            {% for order in page_obj %}
+                <a class="order-card" href="{% url 'shop:order_detail' order.id %}">
+                    <div class="order-preview">
+                        {% with first_item=order.items.all.0 %}
+                            {% if first_item.product.image %}<img src="{{ first_item.product.image.url }}" alt="">{% else %}<span class="mini-placeholder">М</span>{% endif %}
+                        {% endwith %}
+                    </div>
+                    <div class="order-main"><span>Заказ №{{ order.id }} от {{ order.created_at|date:'d.m.Y' }}</span><strong>{{ order.get_status_display }}</strong><small>{{ order.items.all|length }} поз. в заказе</small></div>
+                    <div class="order-total"><strong>{{ order.total|floatformat:-2 }} ₽</strong><span aria-hidden="true">→</span></div>
+                </a>
+            {% endfor %}
+            </div>
+            {% include 'shop/pagination.html' with page=page_obj %}
+        {% else %}
+            <div class="empty-state compact"><span class="empty-state-mark">✿</span><h2>Заказов пока нет</h2><p>Когда вы оформите первый букет, он появится здесь.</p><a class="button button-dark" href="{% url 'shop:product_list' %}">Выбрать букет</a></div>
+        {% endif %}
+    </section>
+</div>
 {% endblock %}

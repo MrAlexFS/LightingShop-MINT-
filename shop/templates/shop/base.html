@@ -1,85 +1,196 @@
+{% load static %}
+{% static 'shop/img/custom-bouquet-banner.webp' as default_social_image %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Цветочный магазин{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}Интернет-магазин цветов с доставкой. Букеты, розы, комнатные растения.{% endblock %}">
+    <title>{% block title %}МЯТА — студия цветов в Белореченске{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Авторские букеты и свежие цветы с доставкой по Белореченску. Соберём заказ бережно и точно ко времени.{% endblock %}">
+    <meta name="robots" content="{% block robots %}index,follow,max-image-preview:large{% endblock %}">
+    <meta name="theme-color" content="#eff7f5">
+    <meta name="format-detection" content="telephone=no">
     <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <link rel="alternate" hreflang="ru" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:site_name" content="{{ shop_name }} — студия цветов">
+    <meta property="og:title" content="{% block og_title %}МЯТА — цветы и авторские букеты{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Свежие цветы, авторские букеты и бережная доставка по Белореченску.{% endblock %}">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{{ default_social_image }}{% endblock %}">
+    <meta property="og:image:width" content="1920">
+    <meta property="og:image:height" content="632">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="preload" href="{% static 'shop/img/mint-logo.svg' %}" as="image" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'shop/css/storefront.css' %}">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Florist",
+          "@id": "{{ request.scheme }}://{{ request.get_host }}/#organization",
+          "name": "{{ shop_name|escapejs }}",
+          "url": "{{ request.scheme }}://{{ request.get_host }}/",
+          "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'shop/img/mint-logo.svg' %}",
+          "image": "{{ request.scheme }}://{{ request.get_host }}{{ default_social_image }}",
+          "telephone": "{{ shop_phone_href|escapejs }}",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "{{ shop_address|escapejs }}",
+            "addressLocality": "Белореченск",
+            "addressCountry": "RU"
+          },
+          "openingHours": "Mo-Su 08:00-20:00",
+          "sameAs": [
+            "{{ shop_telegram_url|escapejs }}",
+            "{{ shop_whatsapp_url|escapejs }}",
+            "{{ shop_instagram_url|escapejs }}"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "{{ request.scheme }}://{{ request.get_host }}/#website",
+          "url": "{{ request.scheme }}://{{ request.get_host }}/",
+          "name": "{{ shop_name|escapejs }} — студия цветов",
+          "publisher": {"@id": "{{ request.scheme }}://{{ request.get_host }}/#organization"},
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "{{ request.scheme }}://{{ request.get_host }}{% url 'shop:product_list' %}?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+    </script>
     {% block extra_head %}{% endblock %}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <div class="container">
-            <a class="navbar-brand" href="{% url 'shop:product_list' %}">
-                🌿 МЯТА
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+
+    <header class="site-header" data-site-header>
+        <div class="header-inner">
+            <a class="brand" href="{% url 'shop:home' %}" aria-label="МЯТА — на главную">
+                <img class="brand-logo" src="{% static 'shop/img/mint-logo.svg' %}" width="168" height="84" alt="МЯТА — студия цветов">
             </a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
-                <span class="navbar-toggler-icon"></span>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-toggle>
+                <span></span><span></span><span></span>
+                <span class="sr-only">Открыть меню</span>
             </button>
 
-            <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'shop:product_list' %}">
-                            Каталог
-                        </a>
-                    </li>
+            <nav class="main-nav" id="site-navigation" aria-label="Основная навигация" data-menu>
+                <a href="{% url 'shop:product_list' %}">Каталог</a>
+                <a href="{% url 'shop:how_to_order' %}">Как заказать</a>
+                <a href="{% url 'shop:delivery' %}">Доставка</a>
+                <a href="{% url 'shop:payment' %}">Оплата</a>
+                <a href="{% url 'shop:contacts' %}">Контакты</a>
+                <a href="{% url 'shop:about' %}">О нас</a>
+                <div class="mobile-contact">
+                    <span>{{ shop_hours }}</span>
+                    <a href="tel:{{ shop_phone_href }}">{{ shop_phone }}</a>
+                    <span>{{ shop_address }}</span>
+                </div>
+            </nav>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'shop:cart_detail' %}">
-                            Корзина
-                        </a>
-                    </li>
+            <div class="header-contact" aria-label="Контакты магазина">
+                <span>{{ shop_hours }}</span>
+                <a href="tel:{{ shop_phone_href }}">{{ shop_phone }}</a>
+                <span>{{ shop_address }}</span>
+            </div>
 
-                    {% if user.is_authenticated %}
-                        <li class="nav-item">
-                            <span class="nav-link">
-                                Привет, {{ user.first_name|default:user.phone }}
-                            </span>
-                        </li>
+            <div class="header-social" aria-label="Социальные сети">
+                <a href="{{ shop_instagram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="{% static 'shop/img/social-instagram.svg' %}" width="32" height="31" alt=""></a>
+                <a href="{{ shop_telegram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><img src="{% static 'shop/img/social-telegram.svg' %}" width="32" height="31" alt=""></a>
+                <a href="{{ shop_whatsapp_url }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><img src="{% static 'shop/img/social-whatsapp.svg' %}" width="32" height="31" alt=""></a>
+            </div>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'shop:account' %}">
-                                Личный кабинет
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'shop:logout' %}">
-                                Выйти
-                            </a>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'shop:phone_login' %}">
-                                Войти
-                            </a>
-                        </li>
-                    {% endif %}
-                </ul>
+            <div class="header-actions">
+                <a class="header-action" href="{% url 'shop:cart_detail' %}" aria-label="Корзина, товаров: {{ cart_item_count }}">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L20 7H6M9 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm10 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>
+                    <span class="action-label">Корзина</span>
+                    {% if cart_item_count %}<span class="action-badge">{{ cart_item_count }}</span>{% endif %}
+                </a>
+                {% if user.is_authenticated %}
+                    <a class="header-action" href="{% url 'shop:account' %}" aria-label="Личный кабинет">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 8a7 7 0 0 0-14 0"/></svg>
+                        <span class="action-label">Кабинет</span>
+                    </a>
+                {% else %}
+                    <a class="header-action" href="{% url 'shop:phone_login' %}" aria-label="Войти">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 8a7 7 0 0 0-14 0"/></svg>
+                        <span class="action-label">Войти</span>
+                    </a>
+                {% endif %}
             </div>
         </div>
-    </nav>
+    </header>
+    <div class="menu-backdrop" data-menu-backdrop></div>
 
-    <!-- Блок для вывода сообщений Django -->
     {% if messages %}
-        <div class="container mt-3">
+        <div class="message-stack" aria-live="polite">
             {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <div class="alert alert-{{ message.tags }}" role="alert">
+                    <span>{{ message }}</span>
+                    <button type="button" class="alert-close" aria-label="Закрыть" data-alert-close>×</button>
                 </div>
             {% endfor %}
         </div>
     {% endif %}
 
-    <div class="container mt-4">
+    <main id="main-content" class="{% block main_class %}site-main{% endblock %}">
         {% block content %}{% endblock %}
-    </div>
+    </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block after_main %}{% include 'shop/partials/custom_bouquet.html' %}{% endblock %}
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="brand brand-footer" href="{% url 'shop:home' %}">
+                    <img class="brand-logo" src="{% static 'shop/img/mint-logo.svg' %}" width="168" height="84" alt="МЯТА — студия цветов">
+                </a>
+                <p>Авторские букеты, которые помогают сказать самое важное без лишних слов.</p>
+            </div>
+            <nav class="footer-nav" aria-label="Навигация в подвале">
+                <a href="{% url 'shop:product_list' %}">Каталог</a>
+                <a href="{% url 'shop:how_to_order' %}">Как заказать</a>
+                <a href="{% url 'shop:delivery' %}">Доставка</a>
+                <a href="{% url 'shop:payment' %}">Оплата</a>
+                <a href="{% url 'shop:contacts' %}">Контакты</a>
+                <a href="{% url 'shop:about' %}">О нас</a>
+            </nav>
+            <picture class="footer-flower">
+                <source srcset="{% static 'shop/img/footer-flower.webp' %}" type="image/webp">
+                <img src="{% static 'shop/img/footer-flower.png' %}" width="236" height="340" alt="" loading="lazy" decoding="async">
+            </picture>
+            <div class="footer-contact">
+                <a class="footer-phone" href="tel:{{ shop_phone_href }}">{{ shop_phone }}</a>
+                <span>{{ shop_hours }}</span>
+                <span>{{ shop_address }}</span>
+                <div class="social-links" aria-label="Социальные сети">
+                    <a href="{{ shop_instagram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="{% static 'shop/img/social-instagram.svg' %}" width="32" height="31" alt=""></a>
+                    <a href="{{ shop_telegram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><img src="{% static 'shop/img/social-telegram.svg' %}" width="32" height="31" alt=""></a>
+                    <a href="{{ shop_whatsapp_url }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><img src="{% static 'shop/img/social-whatsapp.svg' %}" width="32" height="31" alt=""></a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© {% now 'Y' %} {{ shop_name }}. Все права защищены.</span>
+                <span class="payment-methods" aria-label="Принимаем к оплате">
+                    <img src="{% static 'shop/img/payment-mir.svg' %}" width="56" height="32" alt="МИР" loading="lazy">
+                    <img src="{% static 'shop/img/payment-gpay.svg' %}" width="56" height="32" alt="G Pay" loading="lazy">
+                    <img src="{% static 'shop/img/payment-visa.svg' %}" width="56" height="32" alt="Visa" loading="lazy">
+                    <img src="{% static 'shop/img/payment-mastercard.svg' %}" width="56" height="32" alt="Mastercard" loading="lazy">
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'shop/js/storefront.js' %}" defer></script>
+    {% block extra_scripts %}{% endblock %}
 </body>
 </html>

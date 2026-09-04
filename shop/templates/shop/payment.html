@@ -1,0 +1,16 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+{% block title %}Способы оплаты — МЯТА{% endblock %}
+{% block meta_description %}Безопасная оплата заказов в студии цветов МЯТА: банковские карты, СБП и оплата при самовывозе.{% endblock %}
+{% block content %}
+<div class="page-shell info-page">
+    <nav class="breadcrumbs"><a href="{% url 'shop:home' %}">Главная</a><span>/</span><span>Оплата</span></nav>
+    <header class="info-hero"><span class="eyebrow">Безопасная оплата</span><h1>Способы оплаты</h1><p>Выберите удобный вариант после подтверждения состава и деталей заказа.</p></header>
+    <div class="payment-options">
+        <article><span class="option-icon">₽</span><h2>Онлайн на сайте</h2><p>Банковской картой через защищённую платёжную страницу ЮKassa.</p><div class="payment-methods payment-logos"><img src="{% static 'shop/img/payment-mir.svg' %}" width="56" height="32" alt="МИР"><img src="{% static 'shop/img/payment-gpay.svg' %}" width="56" height="32" alt="G Pay"><img src="{% static 'shop/img/payment-visa.svg' %}" width="56" height="32" alt="Visa"><img src="{% static 'shop/img/payment-mastercard.svg' %}" width="56" height="32" alt="Mastercard"></div></article>
+        <article><span class="option-icon">QR</span><h2>По СБП</h2><p>Оплата через приложение вашего банка по QR-коду или платёжной ссылке.</p></article>
+        <article><span class="option-icon">⌂</span><h2>В студии</h2><p>Картой или наличными при самовывозе по согласованию с менеджером.</p></article>
+    </div>
+    <section class="prose-card full-width"><h2>Как проходит оплата</h2><ol><li>Вы оформляете заказ и указываете детали.</li><li>Мы подтверждаем наличие цветов, стоимость и время.</li><li>Вы переходите на безопасную страницу оплаты.</li><li>Статус заказа автоматически обновляется в личном кабинете.</li></ol><p class="note">Никому не сообщайте код из SMS и данные банковской карты. Сотрудники МЯТЫ никогда их не запрашивают.</p></section>
+</div>
+{% endblock %}

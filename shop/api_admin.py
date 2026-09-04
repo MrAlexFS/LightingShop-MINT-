@@ -5,9 +5,9 @@
 работать параллельно.
 """
 
-from django_api_admin.sites import APIAdminSite
+from multiprocessing import AuthenticationError
 
-from .models import Category
+from django_api_admin.sites import APIAdminSite
 
 
 class MintAPIAdminSite(APIAdminSite):
@@ -18,8 +18,20 @@ class MintAPIAdminSite(APIAdminSite):
     site_title = 'МЯТА API Admin'
 
 
-# Создаём экземпляр сайта
+
+class AdminSite(APIAdminSite):
+    def get_authentication_classes(self):
+        from allauth.headless.contrib.rest_framework.authentication import XSessionTokenAuthentication
+
+        return [XSessionTokenAuthentication, AuthenticationError.SessionAuthentication]
+    
 api_site = MintAPIAdminSite(name='api_admin')
 
+api_site = AdminSite()
+
+
+# Создаём экземпляр сайта
+
+
 # Регистрируем модели для прототипа
-api_site.register(Category)
+# api_site.register(Category)

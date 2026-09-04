@@ -1,40 +1,79 @@
 {% extends 'shop/base.html' %}
-{% block title %}Каталог цветов{% endblock %}
+{% block title %}{% if active_category %}{{ active_category.seo_title|default:active_category.name }}{% else %}Каталог цветов — МЯТА{% endif %}{% endblock %}
+{% block meta_description %}{% if active_category %}{{ active_category.seo_description|default:active_category.description }}{% else %}Авторские букеты, цветы и подарки с доставкой.{% endif %}{% endblock %}
+{% block robots %}{% if request.GET %}noindex,follow{% else %}index,follow,max-image-preview:large{% endif %}{% endblock %}
+{% block og_title %}{% if active_category %}{{ active_category.name }} — каталог МЯТА{% else %}Каталог цветов и букетов — МЯТА{% endif %}{% endblock %}
+{% block og_description %}{% if active_category %}{{ active_category.seo_description|default:active_category.description|truncatechars:180 }}{% else %}Выберите авторский букет, цветы или подарок с доставкой по Белореченску.{% endif %}{% endblock %}
+
 {% block content %}
-    <h1>Каталог цветов</h1>
+<div class="page-shell catalog-page">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="{% url 'shop:home' %}">Главная</a><span>/</span><span>Каталог</span>
+        {% if active_category %}<span>/</span><span>{{ active_category.name }}</span>{% endif %}
+    </nav>
 
-    <!-- Фильтр по категориям -->
-    <div class="mb-4">
-        <a href="{% url 'shop:product_list' %}" class="btn btn-sm btn-outline-secondary me-2">Все</a>
-        {% for cat in categories %}
-            <a href="{% url 'shop:product_list' %}?category={{ cat.slug }}"
-               class="btn btn-sm btn-outline-primary me-2 {% if selected_category == cat.slug %}active{% endif %}">
-                {{ cat.name }}
-            </a>
-        {% endfor %}
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">Выберите свой букет</span>
+            <h1>{% if active_category %}{{ active_category.name }}{% else %}Каталог цветов{% endif %}</h1>
+        </div>
+        <span class="results-count">Найдено: {{ page_obj.paginator.count }}</span>
     </div>
 
-    <!-- Сетка товаров -->
-    <div class="row row-cols-1 row-cols-md-3 g-4">
-        {% for product in page_obj %}
-            <div class="col">
-                <div class="card h-100">
-                    {% if product.image %}
-                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
-                    {% endif %}
-                    <div class="card-body">
-                        <h5 class="card-title">{{ product.name }}</h5>
-                        <p class="card-text">{{ product.description|truncatechars:100 }}</p>
-                        <p class="card-text fw-bold">{{ product.price }} ₽</p>
-                        <a href="{{ product.get_absolute_url }}" class="btn btn-primary">Подробнее</a>
-                    </div>
-                </div>
-            </div>
-        {% empty %}
-            <p>Товары не найдены.</p>
-        {% endfor %}
-    </div>
+    <form class="catalog-filters" method="get" aria-label="Фильтры каталога">
+        <label>
+            <span>Категория</span>
+            <select name="category">
+                <option value="">Все категории</option>
+                {% for category in categories %}
+                    <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Тип товара</span>
+            <select name="type">
+                <option value="">Любой тип</option>
+                {% for value, label in product_types %}
+                    <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div class="filter-price">
+            <label><span>Цена от</span><input type="number" name="min_price" min="0" step="100" value="{{ request.GET.min_price }}" placeholder="0"></label>
+            <label><span>до</span><input type="number" name="max_price" min="0" step="100" value="{{ request.GET.max_price }}" placeholder="10 000"></label>
+        </div>
+        <label class="filter-search">
+            <span>Поиск</span>
+            <input type="search" name="q" value="{{ search_query }}" placeholder="Название букета">
+        </label>
+        <label>
+            <span>Сортировка</span>
+            <select name="sort">
+                <option value="new" {% if selected_sort == 'new' %}selected{% endif %}>Сначала новые</option>
+                <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
+                <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
+                <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>По названию</option>
+            </select>
+        </label>
+        <button class="button button-dark" type="submit">Показать</button>
+        {% if request.GET %}<a class="filter-reset" href="{% url 'shop:product_list' %}">Сбросить</a>{% endif %}
+    </form>
 
-    <!-- Пагинация -->
-    {% include 'shop/pagination.html' with page=page_obj %}
+    {% if page_obj %}
+        <div class="product-grid">
+            {% for product in page_obj %}
+                {% include 'shop/partials/product_card.html' with product=product %}
+            {% endfor %}
+        </div>
+        {% include 'shop/pagination.html' with page=page_obj %}
+    {% else %}
+        <div class="empty-state">
+            <span class="empty-state-mark">✿</span>
+            <h2>Ничего не нашли</h2>
+            <p>Попробуйте изменить фильтры или напишите нам — флорист соберёт индивидуальный букет.</p>
+            <a class="button button-dark" href="{% url 'shop:product_list' %}">Сбросить фильтры</a>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

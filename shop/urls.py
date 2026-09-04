@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from . import views
 
@@ -7,8 +7,17 @@ app_name = 'shop'
 
 
 urlpatterns = [
+    path("_allauth/", include("allauth.headless.urls")),
+
+    path('robots.txt', views.robots_txt, name='robots_txt'),
+
     path(
         '',
+        views.home,
+        name='home',
+    ),
+    path(
+        'catalog/',
         views.product_list,
         name='product_list',
     ),
@@ -17,6 +26,12 @@ urlpatterns = [
         views.product_detail,
         name='product_detail',
     ),
+
+    path('how-to-order/', views.how_to_order, name='how_to_order'),
+    path('delivery/', views.delivery_info, name='delivery'),
+    path('payment/', views.payment_info, name='payment'),
+    path('contacts/', views.contacts, name='contacts'),
+    path('about/', views.about, name='about'),
 
     path(
         'cart/',

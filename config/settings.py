@@ -21,16 +21,26 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
 
     'corsheaders',
     'rest_framework',
     'drf_spectacular',
     'django_api_admin',
 
+    'allauth',
+
     'image_uploader_widget',
 
     'shop.apps.ShopConfig',
+
+
 ]
+
+SILENCED_SYSTEM_CHECKS = ['admin.E040']
+
+USE_API_ADMIN = True
+
 
 AUTH_USER_MODEL = 'shop.User'
 
@@ -46,6 +56,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 
@@ -61,6 +73,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'shop.context_processors.storefront',
             ],
         },
     },
@@ -96,6 +109,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
 
 LANGUAGE_CODE = 'ru-ru'
 TIME_ZONE = 'Europe/Moscow'
@@ -109,6 +126,23 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# ---------- Витрина магазина ----------
+SHOP_NAME = config('SHOP_NAME', default='МЯТА')
+SHOP_PHONE = config('SHOP_PHONE', default='+7 (988) 080-80-80')
+SHOP_PHONE_HREF = config('SHOP_PHONE_HREF', default='+79880808080')
+SHOP_ADDRESS = config(
+    'SHOP_ADDRESS',
+    default='г. Белореченск, ул. 40 лет ВЛКСМ, 79/А',
+)
+SHOP_HOURS = config('SHOP_HOURS', default='Ежедневно, 08:00–20:00')
+SHOP_TELEGRAM_URL = config('SHOP_TELEGRAM_URL', default='https://t.me/')
+SHOP_WHATSAPP_URL = config(
+    'SHOP_WHATSAPP_URL',
+    default=f'https://wa.me/{SHOP_PHONE_HREF.lstrip("+")}',
+)
+SHOP_INSTAGRAM_URL = config('SHOP_INSTAGRAM_URL', default='https://instagram.com/')
 
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

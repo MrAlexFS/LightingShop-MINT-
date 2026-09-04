@@ -1,0 +1,29 @@
+<article class="product-card">
+    <a class="product-card-image" href="{{ product.get_absolute_url }}">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+        {% else %}
+            <span class="image-placeholder" aria-hidden="true">МЯТА</span>
+        {% endif %}
+        {% if product.old_price %}<span class="product-badge">Выгодно</span>{% endif %}
+    </a>
+    <div class="product-card-body">
+        <div class="product-price-row">
+            <strong>{{ product.price|floatformat:-2 }} ₽</strong>
+            {% if product.old_price %}<del>{{ product.old_price|floatformat:-2 }} ₽</del>{% endif %}
+        </div>
+        <a class="product-card-title" href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+        <span class="product-card-category">{{ product.category.name }}</span>
+        {% if product.can_be_ordered %}
+            <form action="{% url 'shop:cart_add' product.id %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <button class="button button-dark button-block" type="submit">
+                    {% if product.availability_type == product.AVAILABILITY_PREORDER %}Под заказ{% else %}В корзину{% endif %}
+                </button>
+            </form>
+        {% else %}
+            <button class="button button-muted button-block" type="button" disabled>Нет в наличии</button>
+        {% endif %}
+    </div>
+</article>

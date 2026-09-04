@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.contrib import messages
@@ -6,7 +7,8 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.http import HttpResponseForbidden, JsonResponse
+from django.db.models import Q
+from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -28,29 +30,90 @@ from .services import (
 )
 
 
-def product_list(request):
-    products = (
+def _storefront_products():
+    return (
         Product.objects
         .filter(available=True)
         .exclude(availability_type=Product.AVAILABILITY_HIDDEN)
         .select_related('category', 'collection')
-        .order_by('-created_at')
     )
 
+
+def home(request):
+    products = _storefront_products().order_by('-created_at')
+
+    return render(
+        request,
+        'shop/home.html',
+        {
+            'categories': Category.objects.filter(is_active=True)[:8],
+            'featured_products': products[:8],
+        },
+    )
+
+
+def product_list(request):
+    products = _storefront_products()
+
     categories = Category.objects.filter(is_active=True)
-    category_slug = request.GET.get('category')
+    category_slug = request.GET.get('category', '').strip()
+    product_type = request.GET.get('type', '').strip()
+    search_query = request.GET.get('q', '').strip()
+    sort = request.GET.get('sort', 'new')
 
     if category_slug:
         products = products.filter(category__slug=category_slug)
 
+    if product_type in dict(Product.PRODUCT_TYPE_CHOICES):
+        products = products.filter(product_type=product_type)
+
+    if search_query:
+        products = products.filter(
+            Q(name__icontains=search_query)
+            | Q(description__icontains=search_query)
+            | Q(category__name__icontains=search_query)
+        )
+
+    for parameter, lookup in (
+        ('min_price', 'price__gte'),
+        ('max_price', 'price__lte'),
+    ):
+        raw_value = request.GET.get(parameter, '').strip()
+        if not raw_value:
+            continue
+
+        try:
+            value = Decimal(raw_value.replace(',', '.'))
+        except InvalidOperation:
+            continue
+
+        if value >= 0:
+            products = products.filter(**{lookup: value})
+
+    ordering = {
+        'new': '-created_at',
+        'price_asc': 'price',
+        'price_desc': '-price',
+        'name': 'name',
+    }.get(sort, '-created_at')
+    products = products.order_by(ordering)
+
     paginator = Paginator(products, 12)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
 
     context = {
         'categories': categories,
         'page_obj': page_obj,
         'selected_category': category_slug,
+        'selected_type': product_type,
+        'search_query': search_query,
+        'selected_sort': sort,
+        'product_types': Product.PRODUCT_TYPE_CHOICES,
+        'active_category': categories.filter(slug=category_slug).first(),
+        'query_params': query_params.urlencode(),
     }
 
     return render(request, 'shop/product_list.html', context)
@@ -67,13 +130,57 @@ def product_detail(request, slug):
 
     product = get_object_or_404(product_qs, slug=slug)
 
+    recommendations = (
+        _storefront_products()
+        .filter(category=product.category)
+        .exclude(pk=product.pk)
+        .order_by('-created_at')[:8]
+    )
+
     return render(
         request,
         'shop/product_detail.html',
         {
             'product': product,
+            'recommendations': recommendations,
         }
     )
+
+
+def how_to_order(request):
+    return render(request, 'shop/how_to_order.html')
+
+
+def delivery_info(request):
+    return render(request, 'shop/delivery.html')
+
+
+def payment_info(request):
+    return render(request, 'shop/payment.html')
+
+
+def contacts(request):
+    return render(request, 'shop/contacts.html')
+
+
+def about(request):
+    return render(request, 'shop/about.html')
+
+
+def robots_txt(request):
+    content = '\n'.join([
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /admin/',
+        'Disallow: /api-admin/',
+        'Disallow: /account/',
+        'Disallow: /cart/',
+        'Disallow: /checkout/',
+        'Disallow: /order/',
+        'Disallow: /login/',
+        f'Sitemap: {request.build_absolute_uri("/sitemap.xml")}',
+    ])
+    return HttpResponse(content, content_type='text/plain; charset=utf-8')
 
 
 # ---------- Корзина ----------
@@ -324,7 +431,12 @@ def yookassa_webhook(request, token):
 
 @login_required
 def account(request):
-    orders = Order.objects.filter(user=request.user).order_by('-created_at')
+    orders = (
+        Order.objects
+        .filter(user=request.user)
+        .prefetch_related('items__product')
+        .order_by('-created_at')
+    )
 
     paginator = Paginator(orders, 10)
     page_number = request.GET.get('page')
@@ -335,6 +447,7 @@ def account(request):
         'shop/account.html',
         {
             'page_obj': page_obj,
+            'orders_count': orders.count(),
         }
     )
 

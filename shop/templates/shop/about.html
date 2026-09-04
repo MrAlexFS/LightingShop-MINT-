@@ -1,0 +1,10 @@
+{% extends 'shop/base.html' %}
+{% block title %}О студии цветов МЯТА{% endblock %}
+{% block meta_description %}О цветочной студии МЯТА: свежие цветы, современная флористика, честные замены и бережная доставка букетов.{% endblock %}
+{% block content %}
+<div class="page-shell info-page">
+    <nav class="breadcrumbs"><a href="{% url 'shop:home' %}">Главная</a><span>/</span><span>О нас</span></nav>
+    <header class="info-hero info-hero-wide"><span class="eyebrow">Наша история</span><h1>МЯТА — место, где цветы становятся личным посланием</h1><p>Мы собираем букеты современно и бережно, сохраняя естественную красоту каждого цветка.</p></header>
+    <div class="about-story"><div class="about-visual"><span>М</span><small>цветы<br>с характером</small></div><div class="prose"><h2>Внимание к деталям</h2><p>Для нас важны не только оттенки и форма букета, но и момент, в который его вручат. Мы уточняем повод, настроение и пожелания, подбираем упаковку и всегда остаёмся на связи.</p><p>Состав может немного меняться вместе с сезоном, но идея, палитра и ценность композиции остаются такими, какими вы их выбрали.</p><div class="values-row"><span><b>Свежесть</b><small>контроль каждой поставки</small></span><span><b>Честность</b><small>согласуем любые замены</small></span><span><b>Забота</b><small>бережно до вручения</small></span></div></div></div>
+</div>
+{% endblock %}
