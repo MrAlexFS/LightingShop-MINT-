@@ -1,0 +1,913 @@
+/* ============================================================
+   1. ПЕРЕМЕННЫЕ И БАЗОВЫЕ СБРОСЫ
+   ============================================================ */
+
+@import url(../css/reset.css);
+
+:root {
+  --color-bg:            #f2f2f0;
+  --color-surface:       #ffffff;
+  --color-dark:          #1c1c1c;
+  --color-dark-hover:    #3a3a3a;
+  --color-text:          #1c1c1c;
+  --color-text-soft:     #4a4a4a;
+  --color-muted:         #8b8b8b;
+  --color-accent:        #e07fa6;
+  --color-border:        #e4e4df;
+  --color-cta-bg:        #a1978a;
+  --color-footer-bg:     #141414;
+  --color-icon-bg:       #a89e91;
+  --color-icon-fg:       #ffffff;
+
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-round: 50%;
+
+  --container-width: 100rem;
+  --container-pad: 2.5rem;
+  --transition: 0.25s ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Manrope", "Segoe UI", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   2. КОНТЕЙНЕР
+   ============================================================ */
+
+.container {
+  width: 100%;
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+}
+
+/* ============================================================
+   3. КНОПКИ
+   ============================================================ */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9375rem 2rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color var(--transition), color var(--transition),
+              border-color var(--transition), opacity var(--transition);
+}
+
+.button--dark {
+  background-color: var(--color-dark);
+  color: #ffffff;
+}
+
+.button--dark:hover {
+  background-color: var(--color-dark-hover);
+}
+
+.button--dark:active {
+  opacity: 0.85;
+}
+
+/* ============================================================
+   4. ЛОГОТИП
+   ============================================================ */
+
+.logo {
+  display: inline-flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.logo__text {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.logo__subtitle {
+  margin-top: 0.3125rem;
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.logo--footer .logo__text {
+  color: #ffffff;
+}
+
+.logo--footer .logo__subtitle {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ============================================================
+   5. ШАПКА
+   ============================================================ */
+
+.header {
+  position: relative;
+  z-index: 20;
+  padding: 1.25rem 0;
+  background-color: var(--color-bg);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nav {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.nav__link {
+  display: inline-block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text);
+  transition: color var(--transition);
+}
+
+.nav__link:hover {
+  color: var(--color-accent);
+}
+
+.header__info {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.header__schedule {
+  font-weight: 600;
+}
+
+.header__address {
+  color: var(--color-muted);
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.contacts {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.contacts__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-round);
+  background-color: var(--color-dark);
+  color: #ffffff;
+  transition: background-color var(--transition);
+}
+
+.contacts__link:hover {
+  background-color: var(--color-accent);
+}
+
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.user-actions__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  transition: color var(--transition);
+}
+
+.user-actions__link:hover {
+  color: var(--color-accent);
+}
+
+.user-actions__icon {
+  display: block;
+}
+
+/* ============================================================
+   6. ХЛЕБНЫЕ КРОШКИ
+   ============================================================ */
+
+.breadcrumbs {
+  padding-top: 1.5rem;
+  padding-bottom: 1rem;
+}
+
+.breadcrumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.breadcrumbs__item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+  content: "/";
+  margin-left: 0.5rem;
+  color: var(--color-muted);
+}
+
+.breadcrumbs__link {
+  transition: color var(--transition);
+}
+
+.breadcrumbs__link:hover {
+  color: var(--color-accent);
+}
+
+.breadcrumbs__item[aria-current="page"] {
+  color: var(--color-text);
+}
+
+/* ============================================================
+   7. СПОСОБЫ ОПЛАТЫ
+   ============================================================ */
+
+.payment {
+  padding: 1rem 0 4rem;
+}
+
+.payment__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr);
+  gap: 3.5rem;
+  align-items: start;
+}
+
+/* ---------- Левая колонка ---------- */
+.payment__content {
+  max-width: 46rem;
+}
+
+.payment__title {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.payment__subtitle {
+  margin-top: 2rem;
+  margin-bottom: 0.875rem;
+  font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.payment__lead {
+  margin-bottom: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text-soft);
+}
+
+.payment__text {
+  margin-bottom: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-text-soft);
+}
+
+.payment__text--muted {
+  color: var(--color-text-soft);
+}
+
+.payment__text--closing {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.payment__accent {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* Список способов оплаты */
+.payment__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-left: 1.25rem;
+}
+
+.payment__list-item {
+  position: relative;
+  padding-left: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text-soft);
+}
+
+.payment__list-item::before {
+  content: "•";
+  position: absolute;
+  left: -1rem;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* Шаги после оплаты */
+.payment__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.payment__step {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-text-soft);
+}
+
+.payment__step::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* ---------- Правая колонка ---------- */
+.payment__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding-top: 1rem;
+}
+
+.payment-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.payment-methods__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.payment-methods__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: var(--radius-round);
+  background-color: var(--color-icon-bg);
+  color: var(--color-icon-fg);
+}
+
+.payment-methods__text {
+  max-width: 16rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+/* ============================================================
+   8. ПРИЗЫВ К ДЕЙСТВИЮ
+   ============================================================ */
+
+.cta {
+  overflow: hidden;
+  background-color: var(--color-cta-bg);
+  margin-top: 1.5rem;
+}
+
+.cta__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 2rem;
+  width: 100%;
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+}
+
+.cta__media {
+  align-self: end;
+  margin: 0;
+}
+
+.cta__image {
+  width: 100%;
+  max-height: 32rem;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.cta__content {
+  align-self: center;
+  padding: 4.5rem 0;
+  color: #ffffff;
+}
+
+.cta__title {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.14;
+}
+
+.cta__text {
+  margin-bottom: 2.25rem;
+  font-size: 1.125rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.cta__button {
+  background-color: var(--color-dark);
+  color: #ffffff;
+}
+
+/* ============================================================
+   9. ПОДВАЛ
+   ============================================================ */
+
+.footer {
+  position: relative;
+  overflow: hidden;
+  padding: 3.5rem 0 2.5rem;
+  background-color: var(--color-footer-bg);
+  color: #ffffff;
+}
+
+.footer__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 3rem;
+}
+
+.footer__col {
+  display: flex;
+  flex-direction: column;
+}
+
+.footer__col--main {
+  gap: 2rem;
+}
+
+.footer__col--aside {
+  align-items: flex-end;
+  gap: 1.5rem;
+  text-align: right;
+}
+
+.footer__logo {
+  align-self: flex-start;
+}
+
+.footer__nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.75rem;
+}
+
+.footer__nav-link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  transition: color var(--transition);
+}
+
+.footer__nav-link:hover {
+  color: var(--color-accent);
+}
+
+.footer__copyright {
+  max-width: 46ch;
+  margin-top: auto;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.footer__contacts {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.footer__phone {
+  font-size: 1.125rem;
+  font-weight: 600;
+  transition: color var(--transition);
+}
+
+.footer__phone:hover {
+  color: var(--color-accent);
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.socials__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-round);
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  transition: background-color var(--transition);
+}
+
+.socials__link:hover {
+  background-color: var(--color-accent);
+}
+
+.footer__address {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.footer__payments {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.footer__payments-label {
+  font-size: 0.6875rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.payments {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.payments__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-xs);
+}
+
+.footer__decor {
+  position: absolute;
+  bottom: -3rem;
+  left: 50%;
+  width: 22rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.footer__decor-image {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* ============================================================
+   10. АДАПТИВНОСТЬ
+   ============================================================ */
+
+/* ---------- Планшеты: до 1024px ---------- */
+@media (max-width: 1024px) {
+
+  :root {
+    --container-pad: 1.75rem;
+  }
+
+  /* --- Шапка --- */
+  .header__inner {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .header__info {
+    display: none;
+  }
+
+  .header__nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .header__nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav__list {
+    flex-wrap: nowrap;
+    gap: 1.25rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .nav__link {
+    white-space: nowrap;
+  }
+
+  /* --- Оплата --- */
+  .payment__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .payment__aside {
+    order: -1;
+    padding-top: 0;
+  }
+
+  .payment-methods {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .payment-methods__item {
+    flex: 1 1 0;
+    max-width: 14rem;
+  }
+
+  .payment-methods__icon {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  /* --- CTA --- */
+  .cta__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cta__media {
+    order: 2;
+  }
+
+  .cta__content {
+    order: 1;
+    padding: 3.5rem 0 0;
+  }
+
+  /* --- Подвал --- */
+  .footer__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .footer__col--aside {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .footer__payments {
+    margin-top: 0;
+  }
+
+  .footer__decor {
+    display: none;
+  }
+}
+
+/* ---------- Мобильные: до 768px ---------- */
+@media (max-width: 768px) {
+
+  :root {
+    --container-pad: 1.25rem;
+  }
+
+  /* --- Шапка --- */
+  .header {
+    padding: 1rem 0;
+  }
+
+  .logo__text {
+    font-size: 1.375rem;
+  }
+
+  .header__actions {
+    gap: 1rem;
+  }
+
+  .user-actions {
+    gap: 0.875rem;
+  }
+
+  .user-actions__text {
+    display: none;
+  }
+
+  /* --- Хлебные крошки --- */
+  .breadcrumbs {
+    padding-top: 1rem;
+    padding-bottom: 0.75rem;
+  }
+
+  /* --- Оплата --- */
+  .payment {
+    padding: 0.5rem 0 3rem;
+  }
+
+  .payment__title {
+    margin-bottom: 1.25rem;
+  }
+
+  .payment__subtitle {
+    margin-top: 1.5rem;
+  }
+
+  .payment-methods {
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .payment-methods__item {
+    max-width: 100%;
+  }
+
+  .payment-methods__icon {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  /* --- CTA --- */
+  .cta__content {
+    padding: 3rem 0 0;
+  }
+
+  .cta__image {
+    max-height: 22rem;
+  }
+
+  /* --- Подвал --- */
+  .footer {
+    padding: 2.5rem 0 2rem;
+  }
+
+  .footer__nav-list {
+    gap: 1rem;
+  }
+
+  .footer__contacts {
+    flex-wrap: wrap;
+    gap: 0.875rem;
+  }
+
+  .footer__payments {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- Очень узкие экраны: до 480px ---------- */
+@media (max-width: 480px) {
+
+  .button {
+    width: 100%;
+    padding: 0.875rem 1.25rem;
+  }
+
+  .payment__list {
+    padding-left: 1rem;
+  }
+
+  .payment__step {
+    padding-left: 1rem;
+  }
+
+  .payment-methods__icon {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .payment-methods__text {
+    font-size: 0.8125rem;
+  }
+}

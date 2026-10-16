@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2f2f0">
+
+  <title>Корзина — студия цветов МЯТА в Белореченске</title>
+  <meta name="description" content="Корзина покупок в студии цветов МЯТА. Оформите заказ свежих авторских букетов с доставкой по Белореченску от 30 минут.">
+  <meta name="keywords" content="корзина, заказать букет, доставка цветов, Белореченск, студия цветов МЯТА">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="stylesheet" href="../css/basket.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="page">
+
+  <!-- ==================== ШАПКА САЙТА ==================== -->
+  <header class="header">
+    <div class="header__inner container">
+
+      <a class="logo header__logo" href="#" aria-label="МЯТА — студия цветов, на главную">
+        <span class="logo__text">МЯТА</span>
+        <span class="logo__subtitle">студия цветов</span>
+      </a>
+
+      <nav class="nav header__nav" aria-label="Основная навигация">
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link" href="#catalog">Каталог</a></li>
+          <li class="nav__item"><a class="nav__link" href="#">Как заказать</a></li>
+          <li class="nav__item"><a class="nav__link" href="#">Советы по уходу</a></li>
+          <li class="nav__item"><a class="nav__link" href="#">Доставка</a></li>
+          <li class="nav__item"><a class="nav__link" href="#">Оплата</a></li>
+          <li class="nav__item"><a class="nav__link" href="#">Контакты</a></li>
+          <li class="nav__item"><a class="nav__link" href="#about">О нас</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__info">
+        <p class="header__schedule">График работы 24/7</p>
+        <p class="header__address">г. Белореченск, ул. 40 лет ВЛКСМ 79/А</p>
+      </div>
+
+      <div class="header__actions">
+
+        <ul class="contacts header__contacts">
+          <li class="contacts__item">
+            <a class="contacts__link" href="tel:+79880808080" aria-label="Позвонить по телефону">
+              <svg class="contacts__icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>
+              </svg>
+            </a>
+          </li>
+          <li class="contacts__item">
+            <a class="contacts__link" href="https://t.me/" aria-label="Написать в Telegram" target="_blank" rel="noopener">
+              <svg class="contacts__icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 2 11 13"/>
+                <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+              </svg>
+            </a>
+          </li>
+          <li class="contacts__item">
+            <a class="contacts__link" href="https://wa.me/" aria-label="Написать в WhatsApp" target="_blank" rel="noopener">
+              <svg class="contacts__icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.9-.9L3 21l1.9-5.6a8.4 8.4 0 0 1-.9-3.9A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/>
+              </svg>
+            </a>
+          </li>
+        </ul>
+
+        <ul class="user-actions header__user-actions">
+          <li class="user-actions__item">
+            <a class="user-actions__link" href="#">
+              <svg class="user-actions__icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21.2l7.7-7.8 1.1-1a5.5 5.5 0 0 0 0-7.8z"/>
+              </svg>
+              <span class="user-actions__text">Избранное</span>
+            </a>
+          </li>
+          <li class="user-actions__item">
+            <a class="user-actions__link" href="#">
+              <svg class="user-actions__icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                <path d="M3 6h18"/>
+                <path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+              <span class="user-actions__text">Корзина</span>
+            </a>
+          </li>
+          <li class="user-actions__item">
+            <a class="user-actions__link" href="#">
+              <svg class="user-actions__icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span class="user-actions__text">Войти</span>
+            </a>
+          </li>
+        </ul>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
+  <main class="main">
+
+    <!-- ---------- Хлебные крошки ---------- -->
+    <nav class="breadcrumbs container" aria-label="Хлебные крошки">
+      <ol class="breadcrumbs__list">
+        <li class="breadcrumbs__item"><a class="breadcrumbs__link" href="#">Главная</a></li>
+        <li class="breadcrumbs__item" aria-current="page">Корзина</li>
+      </ol>
+    </nav>
+
+    <!-- ---------- Корзина ---------- -->
+    <section class="cart" aria-labelledby="cart-title">
+      <div class="container">
+
+        <!-- Заголовок -->
+        <header class="cart__header">
+          <h1 class="cart__title" id="cart-title">Корзина</h1>
+          <p class="cart__subtitle">Количество товара</p>
+        </header>
+
+        <div class="cart__body">
+
+          <!-- Левая колонка: список товаров -->
+          <div class="cart__main">
+
+            <!-- Панель управления списком -->
+            <div class="cart__toolbar">
+              <label class="checkbox cart__select-all">
+                <input class="checkbox__input visually-hidden" type="checkbox" name="select-all">
+                <span class="checkbox__box" aria-hidden="true">
+                  <svg class="checkbox__icon" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                </span>
+                <span class="checkbox__label">Выбрать всё</span>
+              </label>
+
+              <button class="cart__remove-all" type="button">Удалить выбранное</button>
+            </div>
+
+            <!-- Список товаров -->
+            <ul class="cart__list">
+
+              <!-- Товар 1 -->
+              <li class="cart__item">
+                <article class="cart-item">
+
+                  <label class="checkbox cart-item__checkbox">
+                    <input class="checkbox__input visually-hidden" type="checkbox" name="cart-item-1" checked>
+                    <span class="checkbox__box" aria-hidden="true">
+                      <svg class="checkbox__icon" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                           stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6 9 17l-5-5"/>
+                      </svg>
+                    </span>
+                    <span class="visually-hidden">Выбрать товар</span>
+                  </label>
+
+                  <a class="cart-item__media" href="#" aria-label="Открыть карточку товара">
+                    <img class="cart-item__image" src="assets/images/cart-item-1.jpg" alt="" width="200" height="200" loading="lazy">
+                  </a>
+
+                  <div class="cart-item__info">
+                    <h2 class="cart-item__title">
+                      <a class="cart-item__title-link" href="#">
+                        Георгины 2, леукадendрон 1, гортензия 1, 4 хризантемы букет
+                      </a>
+                    </h2>
+                    <p class="cart-item__composition">
+                      Георгина 2, Бигуди 4, Гортензия 1, Роза Вайт О'Хара 3, Леукадendрон 1, Леукосперум 1, Хризантема Сантини 1, Гиперикум 1
+                    </p>
+
+                    <div class="cart-item__controls">
+                      <div class="quantity cart-item__quantity">
+                        <button class="quantity__btn" type="button" aria-label="Уменьшить количество">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"/>
+                          </svg>
+                        </button>
+                        <input class="quantity__input" type="text" value="1" inputmode="numeric" aria-label="Количество">
+                        <button class="quantity__btn" type="button" aria-label="Увеличить количество">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="cart-item__aside">
+                    <div class="cart-item__actions">
+                      <button class="cart-item__action cart-item__action--like" type="button" aria-label="В избранное">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21.2l7.7-7.8 1.1-1a5.5 5.5 0 0 0 0-7.8z"/>
+                        </svg>
+                      </button>
+                      <button class="cart-item__action" type="button" aria-label="Удалить товар">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18"/>
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <p class="cart-item__price">5 500 ₽</p>
+                  </div>
+
+                </article>
+              </li>
+
+              <!-- Товар 2 -->
+              <li class="cart__item">
+                <article class="cart-item">
+
+                  <label class="checkbox cart-item__checkbox">
+                    <input class="checkbox__input visually-hidden" type="checkbox" name="cart-item-2">
+                    <span class="checkbox__box" aria-hidden="true">
+                      <svg class="checkbox__icon" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                           stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6 9 17l-5-5"/>
+                      </svg>
+                    </span>
+                    <span class="visually-hidden">Выбрать товар</span>
+                  </label>
+
+                  <a class="cart-item__media" href="#" aria-label="Открыть карточку товара">
+                    <img class="cart-item__image" src="assets/images/cart-item-2.jpg" alt="" width="200" height="200" loading="lazy">
+                  </a>
+
+                  <div class="cart-item__info">
+                    <h2 class="cart-item__title">
+                      <a class="cart-item__title-link" href="#">
+                        Букет калл, роза Пинк Мондиаль, бруния, хризантемы Бигуди бордовые
+                      </a>
+                    </h2>
+                    <p class="cart-item__composition">
+                      Хризантема бигуди 2, Роза Пинк Мондиаль 2, Каллы 2, Бруния 2, Диантус 3
+                    </p>
+
+                    <div class="cart-item__controls">
+                      <div class="quantity cart-item__quantity">
+                        <button class="quantity__btn" type="button" aria-label="Уменьшить количество">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"/>
+                          </svg>
+                        </button>
+                        <input class="quantity__input" type="text" value="1" inputmode="numeric" aria-label="Количество">
+                        <button class="quantity__btn" type="button" aria-label="Увеличить количество">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="cart-item__aside">
+                    <div class="cart-item__actions">
+                      <button class="cart-item__action cart-item__action--like" type="button" aria-label="В избранное">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21.2l7.7-7.8 1.1-1a5.5 5.5 0 0 0 0-7.8z"/>
+                        </svg>
+                      </button>
+                      <button class="cart-item__action" type="button" aria-label="Удалить товар">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18"/>
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <p class="cart-item__price">3 700 ₽</p>
+                  </div>
+
+                </article>
+              </li>
+
+              <!-- Товар 3 -->
+              <li class="cart__item">
+                <article class="cart-item">
+
+                  <label class="checkbox cart-item__checkbox">
+                    <input class="checkbox__input visually-hidden" type="checkbox" name="cart-item-3">
+                    <span class="checkbox__box" aria-hidden="true">
+                      <svg class="checkbox__icon" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                           stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6 9 17l-5-5"/>
+                      </svg>
+                    </span>
+                    <span class="visually-hidden">Выбрать товар</span>
+                  </label>
+
+                  <a class="cart-item__media" href="#" aria-label="Открыть карточку товара">
+                    <img class="cart-item__image" src="assets/images/cart-item-3.jpg" alt="" width="200" height="200" loading="lazy">
+                  </a>
+
+                  <div class="cart-item__info">
+                    <h2 class="cart-item__title">
+                      <a class="cart-item__title-link" href="#">
+                        Букет из розы Краун, леукосперума
+                      </a>
+                    </h2>
+                    <p class="cart-item__composition">
+                      Илекс 1, Хризантема Авиньон 2, Леукосперум 1, Диантус 3, Роза Мис краун 4
+                    </p>
+
+                    <div class="cart-item__controls">
+                      <div class="quantity cart-item__quantity">
+                        <button class="quantity__btn" type="button" aria-label="Уменьшить количество">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"/>
+                          </svg>
+                        </button>
+                        <input class="quantity__input" type="text" value="1" inputmode="numeric" aria-label="Количество">
+                        <button class="quantity__btn" type="button" aria-label="Увеличить количество">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="cart-item__aside">
+                    <div class="cart-item__actions">
+                      <button class="cart-item__action cart-item__action--like" type="button" aria-label="В избранное">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21.2l7.7-7.8 1.1-1a5.5 5.5 0 0 0 0-7.8z"/>
+                        </svg>
+                      </button>
+                      <button class="cart-item__action" type="button" aria-label="Удалить товар">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18"/>
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <p class="cart-item__price">4 500 ₽</p>
+                  </div>
+
+                </article>
+              </li>
+
+            </ul>
+          </div>
+
+          <!-- Правая колонка: сводка и опции -->
+          <aside class="cart__aside" aria-label="Оформление заказа">
+
+            <!-- Условия заказа -->
+            <div class="order-summary cart__summary">
+              <h2 class="order-summary__title">Условия заказа</h2>
+              <p class="order-summary__label">Итого:</p>
+
+              <div class="order-summary__row">
+                <p class="order-summary__count">1 товар</p>
+                <p class="order-summary__total">5 500 ₽</p>
+              </div>
+
+              <button class="button button--dark order-summary__button" type="button">
+                Перейти к оформлению
+              </button>
+            </div>
+
+            <!-- Дополнительные опции -->
+            <ul class="cart-options cart__options">
+
+              <li class="cart-options__item">
+                <label class="cart-options__row">
+                  <span class="cart-options__label">Набор для транспортировки</span>
+                  <input class="cart-options__input visually-hidden" type="checkbox" checked>
+                  <span class="switch cart-options__switch" aria-hidden="true"></span>
+                </label>
+              </li>
+
+              <li class="cart-options__item">
+                <label class="cart-options__row">
+                  <span class="cart-options__label">Вазы</span>
+                  <input class="cart-options__input visually-hidden" type="checkbox" checked>
+                  <span class="switch cart-options__switch" aria-hidden="true"></span>
+                </label>
+              </li>
+
+              <li class="cart-options__item">
+                <label class="cart-options__row">
+                  <span class="cart-options__label">Шары</span>
+                  <input class="cart-options__input visually-hidden" type="checkbox">
+                  <span class="switch cart-options__switch" aria-hidden="true"></span>
+                </label>
+              </li>
+
+              <li class="cart-options__item">
+                <label class="cart-options__row">
+                  <span class="cart-options__label">Подарки</span>
+                  <input class="cart-options__input visually-hidden" type="checkbox" checked>
+                  <span class="switch cart-options__switch" aria-hidden="true"></span>
+                </label>
+              </li>
+
+            </ul>
+
+          </aside>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Призыв к действию ---------- -->
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="cta__inner">
+
+        <figure class="cta__media">
+          <img class="cta__image" src="assets/images/cta-florist.jpg" alt="" width="900" height="800" loading="lazy">
+        </figure>
+
+        <div class="cta__content">
+          <h2 class="cta__title" id="cta-title">Не нашли<br>нужный букет?</h2>
+          <p class="cta__text">Создадим по вашим пожеланиям</p>
+          <button class="button button--dark cta__button" type="button">Связаться с нами</button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== ПОДВАЛ ==================== -->
+  <footer class="footer">
+    <div class="footer__inner container">
+
+      <div class="footer__col footer__col--main">
+
+        <a class="logo logo--footer footer__logo" href="#" aria-label="МЯТА — магазин цветов, на главную">
+          <span class="logo__text">МЯТА</span>
+          <span class="logo__subtitle">магазин цветов</span>
+        </a>
+
+        <nav class="footer__nav" aria-label="Навигация в подвале">
+          <ul class="footer__nav-list">
+            <li class="footer__nav-item"><a class="footer__nav-link" href="#catalog">Каталог</a></li>
+            <li class="footer__nav-item"><a class="footer__nav-link" href="#">Как заказать</a></li>
+            <li class="footer__nav-item"><a class="footer__nav-link" href="#">Доставка</a></li>
+            <li class="footer__nav-item"><a class="footer__nav-link" href="#">Оплата</a></li>
+            <li class="footer__nav-item"><a class="footer__nav-link" href="#">Контакты</a></li>
+            <li class="footer__nav-item"><a class="footer__nav-link" href="#about">О нас</a></li>
+          </ul>
+        </nav>
+
+        <p class="footer__copyright">
+          Продолжая использование сайта, вы подтверждаете свое согласие на использование файлов cookie и обработку персональных данных.
+        </p>
+
+      </div>
+
+      <div class="footer__col footer__col--aside">
+
+        <div class="footer__contacts">
+          <a class="footer__phone" href="tel:+79880808080">+7 (988) 080-80-80</a>
+
+          <ul class="socials footer__socials">
+            <li class="socials__item">
+              <a class="socials__link" href="https://t.me/" target="_blank" rel="noopener" aria-label="Telegram">
+                <svg class="socials__icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 2 11 13"/>
+                  <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+                </svg>
+              </a>
+            </li>
+            <li class="socials__item">
+              <a class="socials__link" href="https://wa.me/" target="_blank" rel="noopener" aria-label="WhatsApp">
+                <svg class="socials__icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.9-.9L3 21l1.9-5.6a8.4 8.4 0 0 1-.9-3.9A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/>
+                </svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <p class="footer__address">г. Белореченск,<br>ул. 40 лет ВЛКСМ 79/А</p>
+
+        <div class="footer__payments">
+          <span class="footer__payments-label">Принимаем к оплате:</span>
+          <ul class="payments footer__payments-list">
+            <li class="payments__item"><span class="payments__badge">МИР</span></li>
+            <li class="payments__item"><span class="payments__badge">SBP</span></li>
+            <li class="payments__item"><span class="payments__badge">VISA</span></li>
+            <li class="payments__item"><span class="payments__badge">MC</span></li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="footer__decor" aria-hidden="true">
+      <img class="footer__decor-image" src="assets/images/footer-rose.jpg" alt="" width="600" height="400" loading="lazy">
+    </div>
+  </footer>
+
+</body>
+</html>

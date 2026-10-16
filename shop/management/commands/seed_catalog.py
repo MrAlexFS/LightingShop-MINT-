@@ -195,7 +195,11 @@ class Command(BaseCommand):
                     **item,
                     'available': True,
                     'seo_title': f'{item["name"]} — купить в МЯТА',
-                    'seo_description': item['description'],
+                    'seo_description': (
+                        f'{item["description"].rstrip(".")}. '
+                        f'Цена {item["price"]:.2f} ₽, доставка по Белореченску '
+                        f'и фото букета перед отправкой.'
+                    ),
                 }
             )
 

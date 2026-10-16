@@ -1,16 +1,33 @@
 (() => {
     const body = document.body;
-    const menu = document.querySelector('[data-menu]');
+    // Выезжающая панель для телефонов и планшетов лежит вне шапки.
+    const menu = document.querySelector('[data-menu-mobile]') || document.querySelector('[data-menu]');
     const menuToggle = document.querySelector('[data-menu-toggle]');
     const backdrop = document.querySelector('[data-menu-backdrop]');
+
+    let lockedScroll = 0;
 
     const setMenu = (open) => {
         if (!menu || !menuToggle || !backdrop) return;
         menu.classList.toggle('is-open', open);
         menuToggle.classList.toggle('is-open', open);
         backdrop.classList.toggle('is-open', open);
-        body.classList.toggle('menu-open', open);
+
+        // Блокируем прокрутку фона: фиксируем body на текущей позиции прокрутки.
+        if (open) {
+            lockedScroll = window.scrollY || window.pageYOffset || 0;
+            body.style.setProperty('--menu-scroll-offset', `-${lockedScroll}px`);
+            body.classList.add('menu-open');
+        } else if (body.classList.contains('menu-open')) {
+            body.classList.remove('menu-open');
+            body.style.removeProperty('--menu-scroll-offset');
+            window.scrollTo(0, lockedScroll);
+        }
+
         menuToggle.setAttribute('aria-expanded', String(open));
+
+        const label = menuToggle.querySelector('.sr-only');
+        if (label) label.textContent = open ? 'Закрыть меню' : 'Открыть меню';
     };
 
     menuToggle?.addEventListener('click', () => {

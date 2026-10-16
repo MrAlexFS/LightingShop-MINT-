@@ -1,5 +1,6 @@
 {% extends 'shop/base.html' %}
-{% block title %}Вход — МЯТА{% endblock %}
+{% block title %}Вход по телефону — МЯТА{% endblock %}
+{% block meta_description %}Вход в личный кабинет студии МЯТА: укажите имя и телефон, подтвердите код из СМС и оформляйте заказы с сохранением истории.{% endblock %}
 {% block robots %}noindex,nofollow{% endblock %}
 {% block content %}
 <div class="page-shell auth-page">
@@ -13,7 +14,7 @@
             <input type="hidden" name="next" value="{{ next_url }}">
             <div class="field-group">{{ form.first_name.label_tag }}{{ form.first_name }}{{ form.first_name.errors }}</div>
             <div class="field-group">{{ form.phone.label_tag }}{{ form.phone }}{{ form.phone.errors }}</div>
-            <button class="button button-dark button-block button-large" type="submit">Получить код</button>
+            <button class="button button--dark button--block button--large" type="submit">Получить код</button>
         </form>
         <small>Продолжая, вы соглашаетесь на обработку данных для оформления заказов.</small>
     </div>

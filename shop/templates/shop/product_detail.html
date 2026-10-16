@@ -1,6 +1,6 @@
 {% extends 'shop/base.html' %}
-{% block title %}{{ product.seo_title|default:product.name }}{% endblock %}
-{% block meta_description %}{{ product.seo_description|default:product.description|truncatechars:160 }}{% endblock %}
+{% block title %}{% if product.seo_title %}{{ product.seo_title }}{% else %}{{ product.name }} — купить букет в МЯТА{% endif %}{% endblock %}
+{% block meta_description %}{% if product.seo_description %}{{ product.seo_description }}{% else %}{{ product.name }}{% if product.category %} из категории «{{ product.category.name }}»{% endif %}: цена {{ product.price|floatformat:-2 }} ₽, доставка по Белореченску и фото букета перед отправкой.{% endif %}{% endblock %}
 {% block og_type %}product{% endblock %}
 {% block og_title %}{{ product.name }} — купить в студии МЯТА{% endblock %}
 {% block og_description %}{{ product.seo_description|default:product.description|truncatechars:180 }}{% endblock %}
@@ -101,14 +101,14 @@
                         <span>Количество</span>
                         <input type="number" name="quantity" min="1" {% if product.availability_type != product.AVAILABILITY_PREORDER %}max="{{ product.stock }}"{% endif %} value="1">
                     </label>
-                    <button class="button button-dark button-block" type="submit">
+                    <button class="button button--dark button--block" type="submit">
                         {% if product.availability_type == product.AVAILABILITY_PREORDER %}Оформить под заказ{% else %}Добавить в корзину{% endif %}
                     </button>
                 </form>
             {% else %}
-                <button class="button button-muted button-block" type="button" disabled>Сейчас недоступен</button>
+                <button class="button button--muted button--block" type="button" disabled>Сейчас недоступен</button>
             {% endif %}
-            <a class="button button-ghost button-block" href="{% url 'shop:contacts' %}">Уточнить у флориста</a>
+            <a class="button button--ghost button--block" href="{% url 'shop:contacts' %}">Уточнить у флориста</a>
         </aside>
     </section>
 

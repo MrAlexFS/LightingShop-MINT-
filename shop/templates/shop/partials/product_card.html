@@ -18,12 +18,13 @@
             <form action="{% url 'shop:cart_add' product.id %}" method="post">
                 {% csrf_token %}
                 <input type="hidden" name="quantity" value="1">
-                <button class="button button-dark button-block" type="submit">
+                <button class="button button--dark button--block" type="submit"
+                        {% if product.availability_type == product.AVAILABILITY_PREORDER %}aria-label="Оформить предзаказ: {{ product.name }}"{% else %}aria-label="Добавить в корзину: {{ product.name }}"{% endif %}>
                     {% if product.availability_type == product.AVAILABILITY_PREORDER %}Под заказ{% else %}В корзину{% endif %}
                 </button>
             </form>
         {% else %}
-            <button class="button button-muted button-block" type="button" disabled>Нет в наличии</button>
+            <button class="button button--muted button--block" type="button" disabled aria-label="{{ product.name }} — нет в наличии">Нет в наличии</button>
         {% endif %}
     </div>
 </article>

@@ -1,6 +1,6 @@
 {% extends 'shop/base.html' %}
 {% block title %}{% if active_category %}{{ active_category.seo_title|default:active_category.name }}{% else %}Каталог цветов — МЯТА{% endif %}{% endblock %}
-{% block meta_description %}{% if active_category %}{{ active_category.seo_description|default:active_category.description }}{% else %}Авторские букеты, цветы и подарки с доставкой.{% endif %}{% endblock %}
+{% block meta_description %}{% if active_category %}{{ active_category.seo_description|default:active_category.description }}{% else %}Каталог студии МЯТА: авторские букеты, цветы поштучно, композиции и подарки. Доставка по Белореченску от 60 минут, фото букета перед отправкой.{% endif %}{% endblock %}
 {% block robots %}{% if request.GET %}noindex,follow{% else %}index,follow,max-image-preview:large{% endif %}{% endblock %}
 {% block og_title %}{% if active_category %}{{ active_category.name }} — каталог МЯТА{% else %}Каталог цветов и букетов — МЯТА{% endif %}{% endblock %}
 {% block og_description %}{% if active_category %}{{ active_category.seo_description|default:active_category.description|truncatechars:180 }}{% else %}Выберите авторский букет, цветы или подарок с доставкой по Белореченску.{% endif %}{% endblock %}
@@ -56,7 +56,7 @@
                 <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>По названию</option>
             </select>
         </label>
-        <button class="button button-dark" type="submit">Показать</button>
+        <button class="button button--dark" type="submit">Показать</button>
         {% if request.GET %}<a class="filter-reset" href="{% url 'shop:product_list' %}">Сбросить</a>{% endif %}
     </form>
 
@@ -72,7 +72,7 @@
             <span class="empty-state-mark">✿</span>
             <h2>Ничего не нашли</h2>
             <p>Попробуйте изменить фильтры или напишите нам — флорист соберёт индивидуальный букет.</p>
-            <a class="button button-dark" href="{% url 'shop:product_list' %}">Сбросить фильтры</a>
+            <a class="button button--dark" href="{% url 'shop:product_list' %}">Сбросить фильтры</a>
         </div>
     {% endif %}
 </div>

@@ -1,5 +1,6 @@
 {% extends 'shop/base.html' %}
-{% block title %}Подтверждение телефона — МЯТА{% endblock %}
+{% block title %}Подтверждение кода — МЯТА{% endblock %}
+{% block meta_description %}Подтверждение входа в студию МЯТА: введите четырёхзначный код из СМС, чтобы завершить вход в личный кабинет.{% endblock %}
 {% block robots %}noindex,nofollow{% endblock %}
 {% block content %}
 <div class="page-shell auth-page auth-page-centered">
@@ -11,7 +12,7 @@
         <form method="post" class="auth-form" novalidate>
             {% csrf_token %}
             <div class="field-group code-field">{{ form.code.label_tag }}{{ form.code }}{{ form.code.errors }}</div>
-            <button class="button button-dark button-block button-large" type="submit">Подтвердить и войти</button>
+            <button class="button button--dark button--block button--large" type="submit">Подтвердить и войти</button>
         </form>
         <a class="back-link" href="{% url 'shop:phone_login' %}">← Изменить номер</a>
     </div>

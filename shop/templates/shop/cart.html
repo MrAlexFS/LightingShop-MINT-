@@ -1,5 +1,6 @@
 {% extends 'shop/base.html' %}
 {% block title %}Корзина — МЯТА{% endblock %}
+{% block meta_description %}Ваша корзина в студии МЯТА: проверьте состав букета, количество и итоговую сумму перед оформлением заказа.{% endblock %}
 {% block robots %}noindex,nofollow{% endblock %}
 {% block content %}
 <div class="page-shell cart-page">
@@ -43,9 +44,9 @@
             <div class="summary-row"><span>Товары</span><span>{{ cart|length }} шт.</span></div>
             <div class="summary-total"><span>Итого</span><strong>{{ cart.get_total_price|floatformat:-2 }} ₽</strong></div>
             {% if user.is_authenticated %}
-                <a class="button button-dark button-block button-large" href="{% url 'shop:checkout' %}">Перейти к оформлению</a>
+                <a class="button button--dark button--block button--large" href="{% url 'shop:checkout' %}">Перейти к оформлению</a>
             {% else %}
-                <a class="button button-dark button-block button-large" href="{% url 'shop:phone_login' %}?next={% url 'shop:checkout' %}">Войти и оформить</a>
+                <a class="button button--dark button--block button--large" href="{% url 'shop:phone_login' %}?next={% url 'shop:checkout' %}">Войти и оформить</a>
                 <p class="summary-note">Вход нужен, чтобы сохранить заказ и показывать его статус.</p>
             {% endif %}
             <a class="continue-link" href="{% url 'shop:product_list' %}">← Продолжить покупки</a>
@@ -56,7 +57,7 @@
             <span class="empty-state-mark">♡</span>
             <h2>Корзина пока пуста</h2>
             <p>Добавьте готовый букет из каталога или свяжитесь с нами для индивидуального заказа.</p>
-            <a class="button button-dark" href="{% url 'shop:product_list' %}">Перейти в каталог</a>
+            <a class="button button--dark" href="{% url 'shop:product_list' %}">Перейти в каталог</a>
         </div>
     {% endif %}
 </div>

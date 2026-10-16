@@ -1,5 +1,6 @@
 {% extends 'shop/base.html' %}
 {% block title %}Заказ №{{ order.id }} — МЯТА{% endblock %}
+{% block meta_description %}Детали заказа №{{ order.id }} в студии МЯТА: состав букета, статус, оплата и данные доставки.{% endblock %}
 {% block robots %}noindex,nofollow{% endblock %}
 {% block content %}
 <div class="page-shell order-page">
@@ -47,7 +48,7 @@
 
             {% if order.status == order.STATUS_PENDING_PAYMENT %}
                 {% if yookassa_enabled %}
-                    <form action="{% url 'shop:start_yookassa_payment' order.id %}" method="post">{% csrf_token %}<button class="button button-dark button-block button-large" type="submit">Оплатить {{ order.total|floatformat:-2 }} ₽</button></form>
+                    <form action="{% url 'shop:start_yookassa_payment' order.id %}" method="post">{% csrf_token %}<button class="button button--dark button--block button--large" type="submit">Оплатить {{ order.total|floatformat:-2 }} ₽</button></form>
                 {% else %}
                     <div class="inline-notice">Онлайн-оплата пока не включена. Менеджер свяжется с вами для подтверждения.</div>
                 {% endif %}
@@ -55,7 +56,7 @@
             {% elif order.status == order.STATUS_ASSEMBLING %}<div class="inline-notice info">Флорист собирает ваш заказ.</div>
             {% elif order.status == order.STATUS_DELIVERED %}<div class="inline-notice success">Заказ доставлен.</div>
             {% elif order.status == order.STATUS_CANCELLED %}<div class="inline-notice danger">Заказ отменён.</div>{% endif %}
-            <a class="button button-ghost button-block" href="{% url 'shop:contacts' %}">Связаться с магазином</a>
+            <a class="button button--ghost button--block" href="{% url 'shop:contacts' %}">Связаться с магазином</a>
         </aside>
     </div>
 </div>

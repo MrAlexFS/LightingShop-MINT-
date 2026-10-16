@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет — МЯТА, студия цветов в Белореченске</title>
+    <meta name="description" content="Личный кабинет студии цветов МЯТА: история заказов, статусы доставки и управление профилем. Авторские букеты с бережной доставкой по Белореченску.">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="theme-color" content="#f2f8f6">
+    <meta name="format-detection" content="telephone=no">
+
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="МЯТА — студия цветов">
+    <meta property="og:title" content="Личный кабинет — МЯТА">
+    <meta property="og:description" content="История заказов и управление профилем в студии цветов МЯТА.">
+
+    <link rel="stylesheet" href="../css/personal-account.css">
+</head>
+<body>
+
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+
+    <!-- ==================== ШАПКА ==================== -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="МЯТА — на главную">
+                <img class="brand-logo" src="static/shop/img/mint-logo.svg" width="168" height="84" alt="МЯТА — студия цветов">
+            </a>
+
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation">
+                <span></span><span></span><span></span>
+                <span class="sr-only">Открыть меню</span>
+            </button>
+
+            <nav class="main-nav" id="site-navigation" aria-label="Основная навигация">
+                <a href="catalog.html">Каталог</a>
+                <a href="how-to-order.html">Как заказать</a>
+                <a href="delivery.html">Доставка</a>
+                <a href="payment.html">Оплата</a>
+                <a href="contacts.html">Контакты</a>
+                <a href="about.html">О нас</a>
+                <div class="mobile-contact">
+                    <span>Ежедневно, 08:00–20:00</span>
+                    <a href="tel:+79880808080">+7 (988) 080-80-80</a>
+                    <span>г. Белореченск, ул. 40 лет ВЛКСМ, 79/А</span>
+                </div>
+            </nav>
+
+            <div class="header-contact" aria-label="Контакты магазина">
+                <span>Ежедневно, 08:00–20:00</span>
+                <a href="tel:+79880808080">+7 (988) 080-80-80</a>
+                <span>г. Белореченск, ул. 40 лет ВЛКСМ, 79/А</span>
+            </div>
+
+            <div class="header-social" aria-label="Социальные сети">
+                <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                    <img src="static/shop/img/social-instagram.svg" width="32" height="31" alt="">
+                </a>
+                <a href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+                    <img src="static/shop/img/social-telegram.svg" width="32" height="31" alt="">
+                </a>
+                <a href="https://wa.me/79880808080" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                    <img src="static/shop/img/social-whatsapp.svg" width="32" height="31" alt="">
+                </a>
+            </div>
+
+            <div class="header-actions">
+                <a class="header-action" href="cart.html" aria-label="Корзина">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L20 7H6M9 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm10 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/>
+                    </svg>
+                    <span class="action-label">Корзина</span>
+                </a>
+
+                <a class="header-action is-active" href="account.html" aria-label="Личный кабинет" aria-current="page">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 8a7 7 0 0 0-14 0"/>
+                    </svg>
+                    <span class="action-label">Кабинет</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="menu-backdrop"></div>
+
+    <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
+    <main id="main-content" class="site-main">
+        <div class="page-shell account-page">
+
+            <!-- Хлебные крошки -->
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="index.html">Главная</a>
+                <span aria-hidden="true">/</span>
+                <span>Личный кабинет</span>
+            </nav>
+
+            <!-- Уведомление -->
+            <div class="account-notice" role="status">
+                <span class="account-notice__dot" aria-hidden="true"></span>
+                <p class="account-notice__text">Телефон подтверждён. Вы вошли в систему.</p>
+            </div>
+
+            <!-- Шапка кабинета: профиль + статистика -->
+            <section class="account-hero" aria-label="Профиль пользователя">
+
+                <!-- Карточка профиля -->
+                <article class="profile-card">
+                    <span class="profile-card__avatar" aria-hidden="true">А</span>
+
+                    <div class="profile-card__content">
+                        <span class="profile-card__eyebrow">Ваш профиль</span>
+                        <h1 class="profile-card__name">Алес</h1>
+                        <a class="profile-card__phone" href="tel:+79884646101">+7 988 464-61-01</a>
+                    </div>
+
+                    <div class="profile-card__meta">
+                        <span class="profile-card__meta-label">Статус</span>
+                        <span class="profile-card__meta-value">Постоянный клиент</span>
+                    </div>
+                </article>
+
+                <!-- Сводка и выход -->
+                <aside class="account-side">
+
+                    <article class="account-stat">
+                        <span class="account-stat__label">Заказы</span>
+                        <strong class="account-stat__value">8</strong>
+                        <small class="account-stat__note">Вся история покупок сохраняется здесь</small>
+                    </article>
+
+                    <a class="account-logout" href="logout.html">
+                        <span class="account-logout__text">Выйти из аккаунта</span>
+                        <span class="account-logout__icon" aria-hidden="true">→</span>
+                    </a>
+
+                </aside>
+            </section>
+
+            <!-- История заказов -->
+            <section class="orders-section" aria-labelledby="orders-title">
+
+                <header class="orders-section__heading">
+                    <div class="orders-section__heading-text">
+                        <span class="eyebrow">История</span>
+                        <h2 id="orders-title">Мои заказы</h2>
+                    </div>
+                    <p class="orders-section__summary">8 заказов за всё время</p>
+                </header>
+
+                <div class="orders-grid">
+
+                    <!-- Заказ №10 -->
+                    <a class="order-card" href="order-10.html">
+                        <div class="order-card__preview">
+                            <img src="media/products/order-10.jpg" alt="Поздравительные открытки ручной работы" loading="lazy">
+                        </div>
+                        <div class="order-card__body">
+                            <span class="order-card__number">Заказ №10</span>
+                            <span class="order-card__date">от 27.08.2026</span>
+                            <strong class="order-card__status order-card__status--waiting">Ожидает оплаты</strong>
+                            <small class="order-card__count">1 поз. в заказе</small>
+                        </div>
+                        <div class="order-card__total">
+                            <strong class="order-card__price">300 ₽</strong>
+                            <span class="order-card__arrow" aria-hidden="true">→</span>
+                        </div>
+                    </a>
+
+                    <!-- Заказ №9 -->
+                    <a class="order-card" href="order-9.html">
+                        <div class="order-card__preview">
+                            <img src="media/products/order-9.jpg" alt="Букет из белых роз с эвкалиптом" loading="lazy">
+                        </div>
+                        <div class="order-card__body">
+                            <span class="order-card__number">Заказ №9</span>
+                            <span class="order-card__date">от 13.07.2026</span>
+                            <strong class="order-card__status order-card__status--waiting">Ожидает оплаты</strong>
+                            <small class="order-card__count">2 поз. в заказе</small>
+                        </div>
+                        <div class="order-card__total">
+                            <strong class="order-card__price">10 700 ₽</strong>
+                            <span class="order-card__arrow" aria-hidden="true">→</span>
+                        </div>
+                    </a>
+
+                    <!-- Заказ №8 -->
+                    <a class="order-card" href="order-8.html">
+                        <div class="order-card__preview order-card__preview--placeholder">
+                            <span class="order-card__letter" aria-hidden="true">М</span>
+                        </div>
+                        <div class="order-card__body">
+                            <span class="order-card__number">Заказ №8</span>
+                            <span class="order-card__date">от 01.07.2026</span>
+                            <strong class="order-card__status order-card__status--waiting">Ожидает оплаты</strong>
+                            <small class="order-card__count">0 поз. в заказе</small>
+                        </div>
+                        <div class="order-card__total">
+                            <strong class="order-card__price">4 200 ₽</strong>
+                            <span class="order-card__arrow" aria-hidden="true">→</span>
+                        </div>
+                    </a>
+
+                    <!-- Заказ №7 -->
+                    <a class="order-card" href="order-7.html">
+                        <div class="order-card__preview order-card__preview--placeholder">
+                            <span class="order-card__letter" aria-hidden="true">М</span>
+                        </div>
+                        <div class="order-card__body">
+                            <span class="order-card__number">Заказ №7</span>
+                            <span class="order-card__date">от 28.06.2026</span>
+                            <strong class="order-card__status order-card__status--cancelled">Отменён</strong>
+                            <small class="order-card__count">0 поз. в заказе</small>
+                        </div>
+                        <div class="order-card__total">
+                            <strong class="order-card__price">8 400 ₽</strong>
+                            <span class="order-card__arrow" aria-hidden="true">→</span>
+                        </div>
+                    </a>
+
+                    <!-- Заказ №6 -->
+                    <a class="order-card" href="order-6.html">
+                        <div class="order-card__preview order-card__preview--placeholder">
+                            <span class="order-card__letter" aria-hidden="true">М</span>
+                        </div>
+                        <div class="order-card__body">
+                            <span class="order-card__number">Заказ №6</span>
+                            <span class="order-card__date">от 28.06.2026</span>
+                            <strong class="order-card__status order-card__status--assembling">Собирается</strong>
+                            <small class="order-card__count">0 поз. в заказе</small>
+                        </div>
+                        <div class="order-card__total">
+                            <strong class="order-card__price">3 500 ₽</strong>
+                            <span class="order-card__arrow" aria-hidden="true">→</span>
+                        </div>
+                    </a>
+
+                    <!-- Заказ №5 -->
+                    <a class="order-card" href="order-5.html">
+                        <div class="order-card__preview order-card__preview--placeholder">
+                            <span class="order-card__letter" aria-hidden="true">М</span>
+                        </div>
+                        <div class="order-card__body">
+                            <span class="order-card__number">Заказ №5</span>
+                            <span class="order-card__date">от 28.06.2026</span>
+                            <strong class="order-card__status order-card__status--delivered">Доставлен</strong>
+                            <small class="order-card__count">0 поз. в заказе</small>
+                        </div>
+                        <div class="order-card__total">
+                            <strong class="order-card__price">150 ₽</strong>
+                            <span class="order-card__arrow" aria-hidden="true">→</span>
+                        </div>
+                    </a>
+
+                    <!-- Заказ №4 -->
+                    <a class="order-card" href="order-4.html">
+                        <div class="order-card__preview order-card__preview--placeholder">
+                            <span class="order-card__letter" aria-hidden="true">М</span>
+                        </div>
+                        <div class="order-card__body">
+                            <span class="order-card__number">Заказ №4</span>
+                            <span class="order-card__date">от 18.06.2026</span>
+                            <strong class="order-card__status order-card__status--waiting">Ожидает оплаты</strong>
+                            <small class="order-card__count">0 поз. в заказе</small>
+                        </div>
+                        <div class="order-card__total">
+                            <strong class="order-card__price">150 ₽</strong>
+                            <span class="order-card__arrow" aria-hidden="true">→</span>
+                        </div>
+                    </a>
+
+                    <!-- Заказ №1 -->
+                    <a class="order-card" href="order-1.html">
+                        <div class="order-card__preview order-card__preview--placeholder">
+                            <span class="order-card__letter" aria-hidden="true">М</span>
+                        </div>
+                        <div class="order-card__body">
+                            <span class="order-card__number">Заказ №1</span>
+                            <span class="order-card__date">от 18.06.2026</span>
+                            <strong class="order-card__status order-card__status--new">Новый</strong>
+                            <small class="order-card__count">0 поз. в заказе</small>
+                        </div>
+                        <div class="order-card__total">
+                            <strong class="order-card__price">150 ₽</strong>
+                            <span class="order-card__arrow" aria-hidden="true">→</span>
+                        </div>
+                    </a>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ==================== CTA ==================== -->
+    <section class="custom-bouquet" aria-labelledby="custom-bouquet-title">
+        <div class="custom-bouquet-media">
+            <picture>
+                <source srcset="static/shop/img/custom-bouquet-banner.webp" type="image/webp">
+                <img src="static/shop/img/custom-bouquet-banner.png"
+                     width="1920" height="632"
+                     alt="Флорист держит большой букет из розовых и мятных роз"
+                     loading="lazy" decoding="async">
+            </picture>
+        </div>
+        <div class="custom-bouquet-content">
+            <span class="eyebrow">Флорист соберёт для вас</span>
+            <h2 id="custom-bouquet-title">Не нашли нужный букет?</h2>
+            <p>Создадим композицию по вашим пожеланиям, бюджету и поводу.</p>
+            <a class="button button-light" href="contacts.html">Связаться с нами</a>
+        </div>
+    </section>
+
+    <!-- ==================== ПОДВАЛ ==================== -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="brand brand-footer" href="index.html" aria-label="МЯТА — на главную">
+                    <img class="brand-logo" src="static/shop/img/mint-logo.svg" width="168" height="84" alt="МЯТА — студия цветов">
+                </a>
+                <p>Авторские букеты, которые помогают сказать самое важное без лишних слов.</p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Навигация в подвале">
+                <a href="catalog.html">Каталог</a>
+                <a href="how-to-order.html">Как заказать</a>
+                <a href="delivery.html">Доставка</a>
+                <a href="payment.html">Оплата</a>
+                <a href="contacts.html">Контакты</a>
+                <a href="about.html">О нас</a>
+            </nav>
+
+            <picture class="footer-flower">
+                <source srcset="static/shop/img/footer-flower.webp" type="image/webp">
+                <img src="static/shop/img/footer-flower.png" width="236" height="340" alt="" loading="lazy" decoding="async">
+            </picture>
+
+            <div class="footer-contact">
+                <a class="footer-phone" href="tel:+79880808080">+7 (988) 080-80-80</a>
+                <span>Ежедневно, 08:00–20:00</span>
+                <span>г. Белореченск, ул. 40 лет ВЛКСМ, 79/А</span>
+
+                <div class="social-links" aria-label="Социальные сети">
+                    <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <img src="static/shop/img/social-instagram.svg" width="32" height="31" alt="">
+                    </a>
+                    <a href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+                        <img src="static/shop/img/social-telegram.svg" width="32" height="31" alt="">
+                    </a>
+                    <a href="https://wa.me/79880808080" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                        <img src="static/shop/img/social-whatsapp.svg" width="32" height="31" alt="">
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 МЯТА. Все права защищены.</span>
+                <span class="payment-methods" aria-label="Принимаем к оплате">
+                    <img src="static/shop/img/payment-mir.svg" width="56" height="32" alt="МИР" loading="lazy">
+                    <img src="static/shop/img/payment-gpay.svg" width="56" height="32" alt="G Pay" loading="lazy">
+                    <img src="static/shop/img/payment-visa.svg" width="56" height="32" alt="Visa" loading="lazy">
+                    <img src="static/shop/img/payment-mastercard.svg" width="56" height="32" alt="Mastercard" loading="lazy">
+                </span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

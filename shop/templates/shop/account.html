@@ -1,5 +1,6 @@
 {% extends 'shop/base.html' %}
 {% block title %}Личный кабинет — МЯТА{% endblock %}
+{% block meta_description %}История заказов и данные профиля в личном кабинете студии МЯТА: статусы букетов, суммы и повторные заказы в один клик.{% endblock %}
 {% block robots %}noindex,nofollow{% endblock %}
 {% block content %}
 <div class="page-shell account-page">
@@ -32,7 +33,7 @@
             </div>
             {% include 'shop/pagination.html' with page=page_obj %}
         {% else %}
-            <div class="empty-state compact"><span class="empty-state-mark">✿</span><h2>Заказов пока нет</h2><p>Когда вы оформите первый букет, он появится здесь.</p><a class="button button-dark" href="{% url 'shop:product_list' %}">Выбрать букет</a></div>
+            <div class="empty-state compact"><span class="empty-state-mark">✿</span><h2>Заказов пока нет</h2><p>Когда вы оформите первый букет, он появится здесь.</p><a class="button button--dark" href="{% url 'shop:product_list' %}">Выбрать букет</a></div>
         {% endif %}
     </section>
 </div>
